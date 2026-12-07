@@ -2,6 +2,8 @@ extends Node
 
 class_name VisualEffects
 
+static var _circle_polygon_cache: Dictionary = {}
+
 # Particle effects for different game events
 static func create_damage_popup(position: Vector2, damage: float) -> Node2D:
     var label = Label.new()
@@ -74,8 +76,12 @@ static func create_text_effect(position: Vector2, text: String, color: Color = C
     return label
 
 static func _create_circle_polygon(radius: float, points: int) -> PackedVector2Array:
+    var key := "%s:%d" % [radius, points]
+    if _circle_polygon_cache.has(key):
+        return _circle_polygon_cache[key]
     var polygon = PackedVector2Array()
     for i in range(points):
         var angle = 2 * PI * i / points
         polygon.append(Vector2(cos(angle) * radius, sin(angle) * radius))
+    _circle_polygon_cache[key] = polygon
     return polygon

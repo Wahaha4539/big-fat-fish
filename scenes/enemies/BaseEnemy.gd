@@ -22,6 +22,10 @@ var walk_t: float = 0.0
 var walk_idx: int = 0
 var _facing_dir: Vector2 = Vector2.RIGHT
 
+static var _texture_cache: Dictionary = {}
+static var _walk_cache: Dictionary = {}
+static var _walk_scale_cache: Dictionary = {}
+
 func _ready():
     setup(enemy_type)
 
@@ -31,48 +35,62 @@ func setup(type: String):
     max_hp = enemy_data.hp * pow(1.35, Global.get_level_chapter(Global.current_level) - 1) * GameData.get_enemy_hp_multiplier(Global.current_level, Global.current_wave)
     current_hp = max_hp
     speed = enemy_data.speed * pow(1.03, Global.get_level_chapter(Global.current_level) - 1)
-    var tex_path = "res://assets/art/sprites/enemies/" + enemy_type + ".png"
-    if FileAccess.file_exists(tex_path):
-        sprite_texture = load(tex_path)
-        var spr = get_node_or_null("Sprite")
-        if spr != null:
-            spr.texture = sprite_texture
-            var s = 44.0 / max(sprite_texture.get_width(), sprite_texture.get_height())
-            spr.scale = Vector2(s, s)
-    # Walk animation frames (video-extracted, per view) take precedence over the static sprite
-    walk_sets.clear()
-    walk_scales.clear()
-    walk_view = ""
-    var view_suffixes = {"side": "_walk", "front": "_walk_front", "back": "_walk_back"}
-    for view in view_suffixes:
-        var frames: Array = []
-        for i in range(16):
-            var fp = "res://assets/art/sprites/enemies/" + enemy_type + view_suffixes[view] + "/frame_" + str(i) + ".png"
-            if FileAccess.file_exists(fp):
-                frames.append(load(fp))
-            else:
-                break
-        if frames.size() >= 4:
-            walk_sets[view] = frames
-            walk_scales[view] = 44.0 / max(frames[0].get_width(), frames[0].get_height())
+    path_index = 0
+    path_points = []
+    slow_multiplier = 1.0
+    slow_duration = 0.0
+    special_cooldown = 0.0
+    walk_t = 0.0
+    walk_idx = 0
+    _facing_dir = Vector2.RIGHT
+    visible = true
+    process_mode = Node.PROCESS_MODE_INHERIT
+
+    var tex_path: String = "res://assets/art/sprites/enemies/" + enemy_type + ".png"
+    if not _texture_cache.has(enemy_type) and FileAccess.file_exists(tex_path):
+        _texture_cache[enemy_type] = load(tex_path)
+    sprite_texture = _texture_cache.get(enemy_type, null)
+    if sprite_texture != null and sprite != null:
+        sprite.texture = sprite_texture
+        var s: float = 44.0 / max(sprite_texture.get_width(), sprite_texture.get_height())
+        sprite.scale = Vector2(s, s)
+
+    _load_walk_sets()
     if walk_sets.size() > 0:
-        var first_view = "side" if walk_sets.has("side") else walk_sets.keys()[0]
+        var first_view: String = "side" if walk_sets.has("side") else str(walk_sets.keys()[0])
         walk_view = first_view
-        walk_idx = 0
-        var spr2 = get_node_or_null("Sprite")
-        if spr2 != null:
-            spr2.texture = walk_sets[first_view][0]
-            var sc = walk_scales[first_view]
-            spr2.scale = Vector2(sc, sc)
-    
-    # Setup health bar
-    var hb = get_node_or_null("HealthBar")
-    if hb:
-        hb.max_value = max_hp
-        hb.value = current_hp
-        hb.visible = false  # Only show when damaged
-    
+        if sprite != null:
+            sprite.texture = walk_sets[first_view][0]
+            var sc: float = float(walk_scales[first_view])
+            sprite.scale = Vector2(sc, sc)
+
+    if health_bar != null:
+        health_bar.max_value = max_hp
+        health_bar.value = current_hp
+        health_bar.visible = false
     add_to_group("enemies")
+
+func _load_walk_sets() -> void:
+    if not _walk_cache.has(enemy_type):
+        var cached_sets: Dictionary = {}
+        var cached_scales: Dictionary = {}
+        var view_suffixes: Dictionary = {"side": "_walk", "front": "_walk_front", "back": "_walk_back"}
+        for view in view_suffixes:
+            var frames: Array = []
+            for i in range(16):
+                var fp: String = "res://assets/art/sprites/enemies/" + enemy_type + str(view_suffixes[view]) + "/frame_" + str(i) + ".png"
+                if FileAccess.file_exists(fp):
+                    frames.append(load(fp))
+                else:
+                    break
+            if frames.size() >= 4:
+                cached_sets[view] = frames
+                cached_scales[view] = 44.0 / max(frames[0].get_width(), frames[0].get_height())
+        _walk_cache[enemy_type] = cached_sets
+        _walk_scale_cache[enemy_type] = cached_scales
+    walk_sets = _walk_cache[enemy_type]
+    walk_scales = _walk_scale_cache[enemy_type]
+
 
 func _process(delta):
     if Global.game_paused:
@@ -136,9 +154,11 @@ func _use_special_ability():
         "mirror":
             # Mirror mullet: create decoy
             if randf() < 0.2:  # 20% chance per shot to be misidentified
-                var decoy = duplicate()
+                var decoy: Node2D = PerformanceOptimizer.acquire_enemy(get_parent())
+                decoy.setup(enemy_type)
                 decoy.position = position + Vector2(randf_range(-50, 50), randf_range(-50, 50))
-                get_parent().add_child(decoy)
+                decoy.path_points = path_points.duplicate()
+                decoy.current_hp = current_hp
                 
         "split":
             # Mold blob: split on death handled in take_damage
@@ -147,7 +167,7 @@ func _use_special_ability():
         "slow_aura":
             # Rate-Limit Snail: slow nearby towers
             if randf() < 0.1:  # Every 10 seconds roughly
-                var towers = get_tree().get_nodes_in_group("towers")
+                var towers: Array[Node2D] = PerformanceOptimizer.get_active_towers()
                 for tower in towers:
                     if position.distance_to(tower.position) < 2.5 * 64:
                         tower.apply_buff("slow_aura", 0.8)  # 20% slower
@@ -155,7 +175,7 @@ func _use_special_ability():
         "damage_swap":
             # Persona Loader Squid: swap tower damage types
             if randf() < 0.08:  # Every 12 seconds roughly
-                var towers = get_tree().get_nodes_in_group("towers")
+                var towers: Array[Node2D] = PerformanceOptimizer.get_active_towers()
                 if towers.size() > 0:
                     var tower = towers[randi() % towers.size()]
                     tower.apply_buff("damage_swap", 0.5)  # 50% damage reduction
@@ -190,20 +210,24 @@ func _die():
     if enemy_data.get("special") == "split":
         # Spawn mini blobs
         for i in range(2):
-            var mini = duplicate()
+            var mini: Node2D = PerformanceOptimizer.acquire_enemy(get_parent())
+            mini.setup(enemy_type)
             mini.current_hp = 8
             mini.speed = speed * 1.2
             mini.position = position + Vector2(randf_range(-20, 20), randf_range(-20, 20))
-            get_parent().add_child(mini)
-    
-    queue_free()
+            mini.path_points = path_points.duplicate()
+
+    _release_to_pool()
+
+func _release_to_pool() -> void:
+    PerformanceOptimizer.release_enemy(self)
 
 func _reach_end():
     Global.emit_signal("enemy_leaked", {
         "type": enemy_type,
         "leak": enemy_data.leak
     })
-    queue_free()
+    _release_to_pool()
 
 func _draw():
     # Draw shadow ellipse

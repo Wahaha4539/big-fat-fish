@@ -78,6 +78,9 @@ var ability_buttons: Dictionary = {}
 var ability_base_text: Dictionary = {}
 var ability_cooldowns: Dictionary = {}
 var tower_available: Dictionary = {}
+var _tower_data_cache: Dictionary = {}
+var _ability_data_cache: Dictionary = {}
+var _bowl_fill_boxes: Dictionary = {}
 
 var selected_ability: String = ""
 var pending_tower: String = ""
@@ -99,6 +102,7 @@ func _ready() -> void:
 			var button: Button = node
 			tower_buttons[tower_id] = button
 			var data: Dictionary = GameData.get_tower_data(tower_id)
+			_tower_data_cache[tower_id] = data
 			tower_available[tower_id] = not data.is_empty()
 			button.pressed.connect(_on_tower_pressed.bind(tower_id))
 			_apply_tower_button_text(tower_id, button, data)
@@ -108,6 +112,7 @@ func _ready() -> void:
 		if node is Button:
 			var button: Button = node
 			ability_buttons[ability_id] = button
+			_ability_data_cache[ability_id] = GameData.get_ability_data(ability_id)
 			ability_base_text[ability_id] = button.text
 			ability_cooldowns[ability_id] = 0.0
 			button.pressed.connect(_on_ability_pressed.bind(ability_id))
@@ -194,7 +199,7 @@ func _refresh_ability_affordability() -> void:
 		# 一次性技能已使用：保持已用态
 		if ability_id == "im_going_to_eat" and eat_used:
 			continue
-		var data: Dictionary = GameData.get_ability_data(ability_id)
+		var data: Dictionary = _ability_data_cache.get(ability_id, {})
 		if data.is_empty():
 			continue
 		var cost: int = int(data.get("cost", 0))
@@ -217,17 +222,21 @@ func _on_bowls_changed(bowls: int) -> void:
 		fill_color = Color(0.95, 0.75, 0.3, 1.0)
 	bowls_label.modulate = fill_color.lerp(Color(1, 1, 1), 0.78)
 
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = fill_color
-	sb.border_width_left = 1
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	sb.border_color = fill_color.lightened(0.25)
-	sb.corner_radius_top_left = 9
-	sb.corner_radius_top_right = 9
-	sb.corner_radius_bottom_left = 9
-	sb.corner_radius_bottom_right = 9
+	var style_key := str(fill_color)
+	var sb: StyleBoxFlat = _bowl_fill_boxes.get(style_key, null)
+	if sb == null:
+		sb = StyleBoxFlat.new()
+		sb.bg_color = fill_color
+		sb.border_width_left = 1
+		sb.border_width_top = 1
+		sb.border_width_right = 1
+		sb.border_width_bottom = 1
+		sb.border_color = fill_color.lightened(0.25)
+		sb.corner_radius_top_left = 9
+		sb.corner_radius_top_right = 9
+		sb.corner_radius_bottom_left = 9
+		sb.corner_radius_bottom_right = 9
+		_bowl_fill_boxes[style_key] = sb
 	bowls_progress.add_theme_stylebox_override("fill", sb)
 
 func update_wave_info(wave: int, completed: bool) -> void:
@@ -285,7 +294,7 @@ func _on_tower_pressed(tower_id: String) -> void:
 	show_message("放置 %s —— 点一块可建造的地砖" % GameData.get_tower_short_name(tower_id))
 
 func _on_ability_pressed(ability_id: String) -> void:
-	var data: Dictionary = GameData.get_ability_data(ability_id)
+	var data: Dictionary = _ability_data_cache.get(ability_id, {})
 	if data.is_empty():
 		return
 	if float(ability_cooldowns.get(ability_id, 0.0)) > 0.0:
@@ -316,7 +325,7 @@ func _on_ability_pressed(ability_id: String) -> void:
 	show_message("点一个目标释放：%s" % str(data.get("name", "ability")))
 
 func _execute_ability(ability_id: String, world_position: Vector2) -> void:
-	var data: Dictionary = GameData.get_ability_data(ability_id)
+	var data: Dictionary = _ability_data_cache.get(ability_id, {})
 	if data.is_empty():
 		return
 	var cost: int = int(data.get("cost", 0))

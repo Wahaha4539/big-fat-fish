@@ -44,17 +44,15 @@ func _spawn_next_enemy():
     if lane.size() > 0:
         spawn_pos = lane[0] * 64 + Vector2(32, 32)  # Center of tile
 
-    # Create enemy
-    var enemy_scene = preload("res://scenes/enemies/BaseEnemy.tscn")
-    var enemy = enemy_scene.instantiate()
+    # Acquire and reset a reusable enemy instance.
+    var enemy: Node2D = PerformanceOptimizer.acquire_enemy(get_parent().enemy_container)
     enemy.setup(enemy_type)
     enemy.position = spawn_pos
 
     # Set path
     enemy.path_points = _convert_path_to_pixels(lane)
-    
-    get_parent().enemy_container.add_child(enemy)
-    get_parent().enemies.append(enemy)
+    if not get_parent().enemies.has(enemy):
+        get_parent().enemies.append(enemy)
 
 func _convert_path_to_pixels(path: Array) -> Array:
     var pixel_path = []

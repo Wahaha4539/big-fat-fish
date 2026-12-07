@@ -68,8 +68,6 @@ func _process(delta: float) -> void:
 		var p = projectiles[i]
 		if p == null or not is_instance_valid(p) or p.should_remove:
 			projectiles.remove_at(i)
-			if p != null and is_instance_valid(p):
-				p.queue_free()
 
 func _start_wave(wave_num: int) -> void:
 	Global.current_wave = wave_num
@@ -135,20 +133,19 @@ func _update_leftovers() -> void:
 func _on_ability_used(ability_id: String, target_position: Vector2) -> void:
 	match ability_id:
 		"basin_bonk":
-			var basin = preload("res://scenes/projectiles/BasinProjectile.tscn").instantiate()
+			var basin: Node2D = PerformanceOptimizer.acquire_basin(projectiles_container)
 			basin.setup_basin(Vector2.ZERO, target_position, 2.0)
-			projectiles_container.add_child(basin)
 			projectiles.append(basin)
 			hud.show_dialogue("哐！")
 		"big_bite":
 			var radius: float = 2.5 * 64.0
-			for enemy in enemies:
+			for enemy in PerformanceOptimizer.get_active_enemies():
 				if enemy != null and is_instance_valid(enemy):
 					if enemy.global_position.distance_to(target_position) < radius and enemy.current_hp <= 30:
 						enemy.take_damage(9999)
 			hud.show_dialogue("啊呜！")
 		"deep_sea_think":
-			for enemy in enemies:
+			for enemy in PerformanceOptimizer.get_active_enemies():
 				if enemy != null and is_instance_valid(enemy):
 					enemy.apply_slow(0.5, 6.0)
 			hud.show_dialogue("唔……")

@@ -33,19 +33,29 @@ var _idle_by_view: Dictionary = {}
 var _view: String = "front"
 var _face_left: bool = false
 var _ambient_t: float = 0.0
+var _buff_fire_mult: float = 1.0
+
+static var _frame_cache: Dictionary = {}
 
 @onready var body: Sprite2D = $Body
 @onready var badge: Label = $Badge
 @onready var range_circle: Node2D = $RangeCircle
 @onready var fire_timer: Timer = $FireTimer
 @onready var target_detector: Area2D = $TargetDetector
+@onready var target_shape: CollisionShape2D = $TargetDetector/CollisionShape2D
 
 func _ready() -> void:
 	add_to_group("towers")
+	PerformanceOptimizer.register_tower(self)
 	if tower_data.is_empty():
 		tower_data = GameData.get_tower_data(tower_type)
 	_apply_stats()
 	_refresh_visuals()
+
+func _exit_tree() -> void:
+	if Engine.is_editor_hint():
+		return
+	PerformanceOptimizer.unregister_tower(self)
 
 func setup(type: String, pos: Vector2) -> void:
 	tower_type = type
@@ -68,33 +78,26 @@ func _apply_stats() -> void:
 	if range_circle != null:
 		range_circle.set("radius", range_px)
 		range_circle.position = Vector2.ZERO
-	if target_detector != null:
-		var shape_node: Node = target_detector.get_node_or_null("CollisionShape2D")
-		if shape_node is CollisionShape2D:
-			var circle := (shape_node as CollisionShape2D).shape
-			if circle is CircleShape2D:
-				(circle as CircleShape2D).radius = range_px
+	if target_shape != null:
+		var circle: Shape2D = target_shape.shape
+		if circle is CircleShape2D:
+			(circle as CircleShape2D).radius = range_px
 
 	var interval: float = float(tower_data.get("fire_interval", 0.0))
+	_buff_fire_mult = 1.0
+	for buff in buffs.values():
+		_buff_fire_mult *= float(buff.get("fire_rate_mult", 1.0))
+	_buff_fire_mult = clamp(_buff_fire_mult, 0.15, 3.0)
 	if interval <= 0.0:
 		attack_cooldown = 0.0
 		return
-
-	var fire_mult: float = 1.0
-	for buff in buffs.values():
-		fire_mult *= float(buff.get("fire_rate_mult", 1.0))
-	if Global.rice < 20:
-		fire_mult *= 0.9
-	fire_mult = clamp(fire_mult, 0.15, 3.0)
-	attack_cooldown = min(attack_cooldown, max(0.08, interval * fire_mult))
+	attack_cooldown = min(attack_cooldown, _fire_interval_scaled())
 
 func _fire_interval_scaled() -> float:
 	var interval: float = float(tower_data.get("fire_interval", 0.0))
 	if interval <= 0.0:
 		return 0.0
-	var fire_mult: float = 1.0
-	for buff in buffs.values():
-		fire_mult *= float(buff.get("fire_rate_mult", 1.0))
+	var fire_mult: float = _buff_fire_mult
 	if Global.rice < 20:
 		fire_mult *= 0.9
 	return max(0.08, interval * clamp(fire_mult, 0.15, 3.0))
@@ -164,7 +167,7 @@ func _update_body_motion(delta: float) -> void:
 func _find_target() -> Node2D:
 	var closest: Node2D = null
 	var closest_dist: float = INF
-	for enemy in get_tree().get_nodes_in_group("enemies"):
+	for enemy in PerformanceOptimizer.get_active_enemies():
 		if enemy == null or not is_instance_valid(enemy):
 			continue
 		var dist: float = global_position.distance_to(enemy.global_position)
@@ -227,10 +230,11 @@ func _fire_at_target(target_node: Node2D) -> void:
 	for buff in buffs.values():
 		damage_mult *= float(buff.get("damage_mult", 1.0))
 
-	var projectile = preload("res://scenes/projectiles/RiceBallProjectile.tscn").instantiate()
+	var projectile_parent: Node = get_tree().current_scene.get_node_or_null("ProjectilesContainer")
+	if projectile_parent == null:
+		projectile_parent = get_parent()
+	var projectile: Node2D = PerformanceOptimizer.acquire_rice_ball(projectile_parent)
 	projectile.setup(global_position + Vector2(0, -10), target_node, damage * damage_mult, str(tower_data.get("special", "")))
-	if get_parent() != null:
-		get_parent().add_child(projectile)
 
 	if has_node("/root/AudioManager"):
 		get_node("/root/AudioManager").play_sound("tower_fire")
@@ -302,6 +306,9 @@ func _refresh_visuals() -> void:
 	queue_redraw()
 
 func _load_view_frames(view: String, idle: bool) -> Array[Texture2D]:
+	var cache_key: String = "%s:%s:%s" % [tower_type, view, idle]
+	if _frame_cache.has(cache_key):
+		return _frame_cache[cache_key]
 	var out: Array[Texture2D] = []
 	var suffix: String = "" if view == "front" else "_" + view
 	if idle:
@@ -321,6 +328,7 @@ func _load_view_frames(view: String, idle: bool) -> Array[Texture2D]:
 				var p3: String = "res://assets/art/sprites/jobs/" + tower_type + "/f" + str(i) + ".png"
 				if ResourceLoader.exists(p3):
 					out.append(load(p3) as Texture2D)
+	_frame_cache[cache_key] = out
 	return out
 
 func _apply_view(view: String) -> void:

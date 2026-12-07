@@ -19,6 +19,12 @@ func setup_basin(from_pos: Vector2, to_pos: Vector2, stun: float) -> void:
 	if direction.length() < 1.0:
 		direction = Vector2.RIGHT
 	direction = direction.normalized()
+	phase = 0
+	spin = 0.0
+	hit_ids.clear()
+	should_remove = false
+	visible = true
+	process_mode = Node.PROCESS_MODE_INHERIT
 
 func _process(delta: float) -> void:
 	if should_remove:
@@ -35,8 +41,7 @@ func _process(delta: float) -> void:
 			phase = 1
 			hit_ids.clear()
 		else:
-			should_remove = true
-			queue_free()
+			_release_to_pool()
 			return
 	else:
 		global_position += toward.normalized() * step
@@ -45,7 +50,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _apply_stun_to_nearby() -> void:
-	for enemy in get_tree().get_nodes_in_group("enemies"):
+	for enemy in PerformanceOptimizer.get_active_enemies():
 		if enemy == null or not is_instance_valid(enemy):
 			continue
 		var id: int = enemy.get_instance_id()
@@ -58,8 +63,12 @@ func _apply_stun_to_nearby() -> void:
 			elif enemy.has_method("apply_slow"):
 				enemy.apply_slow(1.0, stun_duration)
 
+func _release_to_pool() -> void:
+	should_remove = true
+	PerformanceOptimizer.release_projectile(self)
+
 func _draw() -> void:
-	var tint := Color(0.72, 0.82, 0.92, 0.95)
+	var tint: Color = Color(0.72, 0.82, 0.92, 0.95)
 	draw_set_transform(Vector2.ZERO, spin, Vector2.ONE)
 	draw_circle(Vector2.ZERO, 16.0, tint)
 	draw_circle(Vector2.ZERO, 12.0, tint.darkened(0.35))

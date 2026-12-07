@@ -29,13 +29,13 @@ func _on_choice_made(choice: String):
         "clock_out":
             Global.set_rice(Global.rice + 100)
             # Apply tower buff for next wave
-            var towers = get_tree().get_nodes_in_group("towers")
+            var towers = PerformanceOptimizer.get_active_towers()
             for tower in towers:
                 tower.apply_buff("clock_out", 1.15)  # 15% faster
         
         "overtime":
             # Apply mascot buff
-            var towers = get_tree().get_nodes_in_group("towers")
+            var towers = PerformanceOptimizer.get_active_towers()
             for tower in towers:
                 tower.apply_buff("overtime", 1.2)  # 20% more damage
             
