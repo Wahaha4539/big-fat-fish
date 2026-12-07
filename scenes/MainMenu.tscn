@@ -1,0 +1,274 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/MainMenu.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://assets/ui_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/art/menu_keyart.png" id="3_keyart"]
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_normal"]
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(0.98, 0.76, 0.35, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 12
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_hover"]
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(1, 0.83, 0.46, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 18
+shadow_offset = Vector2(0, 7)
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_pressed"]
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+bg_color = Color(0.92, 0.67, 0.27, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 3
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_quiet_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="SB_quiet_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.97, 0.99, 1, 0.45)
+border_width_bottom = 2
+border_color = Color(0.95, 0.65, 0.2, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="SB_quiet_pressed"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.2, 0.52, 0.66, 0.15)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="SB_button_panel"]
+content_margin_left = 26.0
+content_margin_top = 24.0
+content_margin_right = 26.0
+content_margin_bottom = 24.0
+bg_color = Color(0.97, 0.94, 0.86, 0.9)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.52, 0.66, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 18
+shadow_offset = Vector2(0, 8)
+
+[node name="MainMenu" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("3_keyart")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TitlePanel" type="Control" parent="."]
+anchor_left = 0.08
+anchor_top = 0.055
+anchor_right = 0.92
+anchor_bottom = 0.33
+mouse_filter = 2
+
+[node name="TitleGlow" type="ColorRect" parent="TitlePanel"]
+anchor_top = 0.12
+anchor_right = 1.0
+anchor_bottom = 0.9
+mouse_filter = 2
+color = Color(0.97, 0.94, 0.86, 0.08)
+
+[node name="TitleLabel" type="Label" parent="TitlePanel"]
+anchor_top = 0.02
+anchor_right = 1.0
+anchor_bottom = 0.6
+text = "大肥鱼"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 1)
+theme_override_colors/font_shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+theme_override_constants/outline_size = 16
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 7
+theme_override_constants/shadow_outline_size = 16
+theme_override_font_sizes/font_size = 96
+
+[node name="SubtitleLabel" type="Label" parent="TitlePanel"]
+anchor_top = 0.6
+anchor_right = 1.0
+anchor_bottom = 0.86
+text = "守饭锅"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.2, 0.52, 0.66, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 1)
+theme_override_constants/outline_size = 9
+theme_override_font_sizes/font_size = 38
+
+[node name="TaglineLabel" type="Label" parent="TitlePanel"]
+anchor_top = 0.85
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "守住饭锅。喂饱大鱼。熬过加班。"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.3, 0.45, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+
+[node name="ButtonPanel" type="Panel" parent="."]
+anchor_left = 0.335
+anchor_top = 0.4
+anchor_right = 0.665
+anchor_bottom = 0.92
+theme = ExtResource("2_theme")
+theme_override_styles/panel = SubResource("SB_button_panel")
+
+[node name="ButtonContainer" type="VBoxContainer" parent="ButtonPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="CampaignButton" type="Button" parent="ButtonPanel/ButtonContainer"]
+custom_minimum_size = Vector2(0, 78)
+text = "战役模式"
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_hover_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_outline_color = Color(1, 0.95, 0.82, 0.6)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("SB_primary_normal")
+theme_override_styles/hover = SubResource("SB_primary_hover")
+theme_override_styles/pressed = SubResource("SB_primary_pressed")
+
+[node name="EndlessButton" type="Button" parent="ButtonPanel/ButtonContainer"]
+custom_minimum_size = Vector2(0, 54)
+text = "无尽加班"
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_font_sizes/font_size = 24
+
+[node name="DeepDiveButton" type="Button" parent="ButtonPanel/ButtonContainer"]
+custom_minimum_size = Vector2(0, 54)
+text = "深潜模式"
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_font_sizes/font_size = 24
+
+[node name="CommentFishingButton" type="Button" parent="ButtonPanel/ButtonContainer"]
+custom_minimum_size = Vector2(0, 54)
+text = "评论钓鱼（每日）"
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_font_sizes/font_size = 24
+
+[node name="SettingsButton" type="Button" parent="ButtonPanel/ButtonContainer"]
+custom_minimum_size = Vector2(0, 54)
+text = "设置"
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_font_sizes/font_size = 24
+
+[node name="QuitButton" type="Button" parent="ButtonPanel/ButtonContainer"]
+custom_minimum_size = Vector2(0, 50)
+text = "退出"
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.3, 0.45, 0.55, 1)
+theme_override_colors/font_hover_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_pressed_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("SB_quiet_normal")
+theme_override_styles/hover = SubResource("SB_quiet_hover")
+theme_override_styles/pressed = SubResource("SB_quiet_pressed")
+
+[node name="VersionLabel" type="Label" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -44.0
+offset_right = -24.0
+offset_bottom = -18.0
+text = "v1.0.0"
+horizontal_alignment = 2
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.3, 0.45, 0.55, 0.75)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 0.8)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 14

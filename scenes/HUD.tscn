@@ -1,0 +1,626 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scenes/HUD.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://assets/ui_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/VictoryScreen.tscn" id="3_victory"]
+[ext_resource type="PackedScene" path="res://scenes/DefeatScreen.tscn" id="4_defeat"]
+[ext_resource type="Texture2D" path="res://assets/art/mascot_avatar.png" id="5_avatar"]
+
+[sub_resource type="StyleBoxFlat" id="SB_footer"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.97, 0.94, 0.86, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.52, 0.66, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="SB_secondary_normal"]
+content_margin_left = 14.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+bg_color = Color(0.78, 0.9, 0.94, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.52, 0.66, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="SB_secondary_hover"]
+content_margin_left = 14.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+bg_color = Color(0.97, 0.99, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="SB_nextwave_normal"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.98, 0.76, 0.35, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="SB_nextwave_hover"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(1, 0.83, 0.46, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 14
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="SB_ability_normal"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.97, 0.94, 0.86, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.35, 0.3, 0.2, 0.3)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="SB_ability_hover"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.97, 0.99, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="SB_ability_pressed"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.98, 0.76, 0.35, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 2
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_message"]
+content_margin_left = 18.0
+content_margin_top = 7.0
+content_margin_right = 18.0
+content_margin_bottom = 7.0
+bg_color = Color(0.85, 0.93, 0.95, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.52, 0.66, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="SB_avatar_frame"]
+bg_color = Color(0.85, 0.93, 0.95, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 6
+shadow_offset = Vector2(0, 3)
+
+[node name="HUD" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="TopPanel" type="Panel" parent="."]
+anchor_right = 1.0
+offset_bottom = 76.0
+theme = ExtResource("2_theme")
+theme_override_styles/panel = SubResource("SB_footer")
+
+[node name="ResourceContainer" type="HBoxContainer" parent="TopPanel"]
+anchor_right = 0.60
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 8.0
+offset_right = -6.0
+offset_bottom = -8.0
+theme_override_constants/separation = 16
+
+[node name="RiceGroup" type="HBoxContainer" parent="TopPanel/ResourceContainer"]
+custom_minimum_size = Vector2(140, 0)
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="RiceIcon" type="Label" parent="TopPanel/ResourceContainer/RiceGroup"]
+custom_minimum_size = Vector2(32, 0)
+text = "🍚"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+
+[node name="RiceLabel" type="Label" parent="TopPanel/ResourceContainer/RiceGroup"]
+text = "150"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="Divider1" type="ColorRect" parent="TopPanel/ResourceContainer"]
+custom_minimum_size = Vector2(2, 32)
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.2, 0.52, 0.66, 0.35)
+
+[node name="BowlsGroup" type="HBoxContainer" parent="TopPanel/ResourceContainer"]
+custom_minimum_size = Vector2(238, 0)
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="BowlsIcon" type="Label" parent="TopPanel/ResourceContainer/BowlsGroup"]
+custom_minimum_size = Vector2(32, 0)
+text = "🥣"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+
+[node name="BowlsLabel" type="Label" parent="TopPanel/ResourceContainer/BowlsGroup"]
+custom_minimum_size = Vector2(76, 0)
+text = "20/20"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="BowlsProgress" type="ProgressBar" parent="TopPanel/ResourceContainer/BowlsGroup"]
+custom_minimum_size = Vector2(112, 20)
+size_flags_vertical = 4
+max_value = 20.0
+value = 20.0
+show_percentage = false
+
+[node name="Divider2" type="ColorRect" parent="TopPanel/ResourceContainer"]
+custom_minimum_size = Vector2(2, 32)
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.2, 0.52, 0.66, 0.35)
+
+[node name="WaveGroup" type="HBoxContainer" parent="TopPanel/ResourceContainer"]
+custom_minimum_size = Vector2(150, 0)
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="WaveIcon" type="Label" parent="TopPanel/ResourceContainer/WaveGroup"]
+custom_minimum_size = Vector2(32, 0)
+text = "🌊"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+
+[node name="WaveLabel" type="Label" parent="TopPanel/ResourceContainer/WaveGroup"]
+text = "第 1/10 波"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="Divider3" type="ColorRect" parent="TopPanel/ResourceContainer"]
+custom_minimum_size = Vector2(2, 32)
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.2, 0.52, 0.66, 0.35)
+
+[node name="LeftoversGroup" type="HBoxContainer" parent="TopPanel/ResourceContainer"]
+custom_minimum_size = Vector2(140, 0)
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="LeftoversIcon" type="Label" parent="TopPanel/ResourceContainer/LeftoversGroup"]
+custom_minimum_size = Vector2(32, 0)
+text = "🍱"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+
+[node name="LeftoversLabel" type="Label" parent="TopPanel/ResourceContainer/LeftoversGroup"]
+text = "0"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="ControlContainer" type="HBoxContainer" parent="TopPanel"]
+anchor_left = 0.60
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -16.0
+offset_bottom = -10.0
+theme_override_constants/separation = 10
+
+[node name="SpeedButton" type="Button" parent="TopPanel/ControlContainer"]
+text = "速度 1x"
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("SB_secondary_normal")
+theme_override_styles/hover = SubResource("SB_secondary_hover")
+
+[node name="NextWaveButton" type="Button" parent="TopPanel/ControlContainer"]
+text = "下一波"
+disabled = true
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_hover_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("SB_nextwave_normal")
+theme_override_styles/hover = SubResource("SB_nextwave_hover")
+
+[node name="PauseButton" type="Button" parent="TopPanel/ControlContainer"]
+text = "暂停"
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("SB_secondary_normal")
+theme_override_styles/hover = SubResource("SB_secondary_hover")
+
+[node name="TowerPanel" type="Panel" parent="."]
+anchor_top = 1.0
+anchor_right = 0.398
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -170.0
+offset_right = -8.0
+offset_bottom = -10.0
+theme = ExtResource("2_theme")
+theme_override_styles/panel = SubResource("SB_footer")
+
+[node name="TowerGrid" type="GridContainer" parent="TowerPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+columns = 5
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 8
+
+[node name="RiceBallButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "🍙 饭团投手
+50"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="GongButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "🥣 铁盆锣
+80"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="CookerButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "🍚 守锅
+100"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="PufferButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "🐡 埋雷
+40"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="JellyfishButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "⚡ 水母
+90"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="FridgeButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "🧊 冰箱
+70"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="OfficeButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "🏢 办公室
+120"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="LampButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "💡 台灯
+60"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="BaitButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "🍘 诱饵碗
+30"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="DistillationButton" type="Button" parent="TowerPanel/TowerGrid"]
+custom_minimum_size = Vector2(110, 68)
+text = "🔬 主厨
+200"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 4
+
+[node name="DialoguePanel" type="Panel" parent="."]
+anchor_left = 0.403
+anchor_top = 1.0
+anchor_right = 0.635
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -170.0
+offset_right = -2.0
+offset_bottom = -10.0
+theme = ExtResource("2_theme")
+theme_override_styles/panel = SubResource("SB_footer")
+
+[node name="AvatarFrame" type="Panel" parent="DialoguePanel"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 16.0
+offset_top = -55.0
+offset_right = 126.0
+offset_bottom = 55.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_avatar_frame")
+
+[node name="Avatar" type="TextureRect" parent="DialoguePanel"]
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 22.0
+offset_top = -49.0
+offset_right = 120.0
+offset_bottom = 49.0
+mouse_filter = 2
+texture = ExtResource("5_avatar")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DialogueLabel" type="Label" parent="DialoguePanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 138.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = -12.0
+text = "鱼片，到饭点了……啊不，到干活的点了。"
+vertical_alignment = 1
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 20
+
+[node name="AbilitiesPanel" type="Panel" parent="."]
+anchor_left = 0.64
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 2.0
+offset_top = -170.0
+offset_right = -12.0
+offset_bottom = -10.0
+theme = ExtResource("2_theme")
+theme_override_styles/panel = SubResource("SB_footer")
+
+[node name="AbilitiesContainer" type="HBoxContainer" parent="AbilitiesPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+theme_override_constants/separation = 8
+
+[node name="BasinBonkButton" type="Button" parent="AbilitiesPanel/AbilitiesContainer"]
+custom_minimum_size = Vector2(0, 68)
+text = "🥣 铁盆哐当
+30 米"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 3
+theme_override_styles/normal = SubResource("SB_ability_normal")
+theme_override_styles/hover = SubResource("SB_ability_hover")
+theme_override_styles/pressed = SubResource("SB_ability_pressed")
+
+[node name="BigBiteButton" type="Button" parent="AbilitiesPanel/AbilitiesContainer"]
+custom_minimum_size = Vector2(0, 68)
+text = "🦷 啊呜大咬
+50 米"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 3
+theme_override_styles/normal = SubResource("SB_ability_normal")
+theme_override_styles/hover = SubResource("SB_ability_hover")
+theme_override_styles/pressed = SubResource("SB_ability_pressed")
+
+[node name="DeepThinkButton" type="Button" parent="AbilitiesPanel/AbilitiesContainer"]
+custom_minimum_size = Vector2(0, 68)
+text = "💭 深海思考
+免费"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 3
+theme_override_styles/normal = SubResource("SB_ability_normal")
+theme_override_styles/hover = SubResource("SB_ability_hover")
+theme_override_styles/pressed = SubResource("SB_ability_pressed")
+
+[node name="ImGoingToEatButton" type="Button" parent="AbilitiesPanel/AbilitiesContainer"]
+custom_minimum_size = Vector2(0, 68)
+text = "🍽️ 吃饭
+每关一次"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_constants/line_spacing = 3
+theme_override_styles/normal = SubResource("SB_ability_normal")
+theme_override_styles/hover = SubResource("SB_ability_hover")
+theme_override_styles/pressed = SubResource("SB_ability_pressed")
+
+[node name="MessageLabel" type="Label" parent="."]
+anchor_left = 0.29
+anchor_top = 0.14
+anchor_right = 0.71
+anchor_bottom = 0.205
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 0.9)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("SB_message")
+
+[node name="VictoryScreen" parent="." instance=ExtResource("3_victory")]
+visible = false
+
+[node name="DefeatScreen" parent="." instance=ExtResource("4_defeat")]
+visible = false

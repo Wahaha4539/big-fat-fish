@@ -1,0 +1,180 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/Settings.gd" id="1_settings"]
+[ext_resource type="Theme" path="res://assets/ui_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/art/game_bg.png" id="3_bg"]
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_normal"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 14.0
+bg_color = Color(0.98, 0.76, 0.35, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 12
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxFlat" id="SB_primary_hover"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 14.0
+bg_color = Color(1, 0.83, 0.46, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 18
+shadow_offset = Vector2(0, 7)
+
+[sub_resource type="StyleBoxFlat" id="SB_slider_track"]
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.82, 0.86, 0.88, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.52, 0.66, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="SB_slider_fill"]
+bg_color = Color(0.2, 0.52, 0.66, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.15, 0.42, 0.55, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[node name="Settings" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_settings")
+
+[node name="Background" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+modulate = Color(0.96, 0.97, 0.98, 1)
+texture = ExtResource("3_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DimLayer" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.04, 0.1, 0.16, 0.45)
+
+[node name="Panel" type="Panel" parent="."]
+anchor_left = 0.26
+anchor_top = 0.2
+anchor_right = 0.74
+anchor_bottom = 0.8
+theme = ExtResource("2_theme")
+
+[node name="TitleLabel" type="Label" parent="Panel"]
+anchor_right = 1.0
+offset_top = 22.0
+offset_bottom = 96.0
+text = "设置"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 48
+
+[node name="TitleRule" type="ColorRect" parent="Panel"]
+anchor_left = 0.34
+anchor_right = 0.66
+offset_top = 104.0
+offset_bottom = 107.0
+mouse_filter = 2
+color = Color(0.2, 0.52, 0.66, 0.75)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 52.0
+offset_top = 132.0
+offset_right = -52.0
+offset_bottom = -30.0
+theme_override_constants/separation = 12
+
+[node name="MusicLabel" type="Label" parent="Panel/VBoxContainer"]
+text = "🎵  音乐音量"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 24
+
+[node name="MusicSlider" type="HSlider" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 40)
+value = 0.7
+max_value = 1.0
+step = 0.05
+theme = ExtResource("2_theme")
+theme_override_styles/slider = SubResource("SB_slider_track")
+theme_override_styles/grabber_area = SubResource("SB_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("SB_slider_fill")
+
+[node name="SFXLabel" type="Label" parent="Panel/VBoxContainer"]
+text = "🔊  音效"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 24
+
+[node name="SFXSlider" type="HSlider" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 40)
+value = 0.8
+max_value = 1.0
+step = 0.05
+theme = ExtResource("2_theme")
+theme_override_styles/slider = SubResource("SB_slider_track")
+theme_override_styles/grabber_area = SubResource("SB_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("SB_slider_fill")
+
+[node name="Spacer" type="Control" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 12)
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="BackButton" type="Button" parent="Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 64)
+text = "返回"
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_hover_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_outline_color = Color(1, 0.95, 0.82, 0.6)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("SB_primary_normal")
+theme_override_styles/hover = SubResource("SB_primary_hover")

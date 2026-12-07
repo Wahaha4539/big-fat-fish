@@ -1,0 +1,16 @@
+# Godot 4 cache / imported data (regenerated on import)
+.godot/
+.import/
+
+# Export outputs
+build/
+export/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Texture optimization manifest is kept (idempotency), backups are not code
+*.bak

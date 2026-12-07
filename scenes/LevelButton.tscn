@@ -1,0 +1,120 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/LevelButton.gd" id="1_level_button"]
+[ext_resource type="Theme" path="res://assets/ui_theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="SB_card_normal"]
+bg_color = Color(0.97, 0.94, 0.86, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.52, 0.66, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 8
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="SB_card_hover"]
+bg_color = Color(0.97, 0.99, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="SB_card_pressed"]
+bg_color = Color(0.99, 0.92, 0.77, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 3
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_card_disabled"]
+bg_color = Color(0.8, 0.85, 0.88, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.7, 0.76, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.35, 0.3, 0.2, 0.25)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[node name="LevelButton" type="Button"]
+custom_minimum_size = Vector2(196, 196)
+theme = ExtResource("2_theme")
+theme_override_styles/normal = SubResource("SB_card_normal")
+theme_override_styles/hover = SubResource("SB_card_hover")
+theme_override_styles/pressed = SubResource("SB_card_pressed")
+theme_override_styles/disabled = SubResource("SB_card_disabled")
+script = ExtResource("1_level_button")
+
+[node name="Accent" type="ColorRect" parent="."]
+anchor_right = 1.0
+offset_left = 22.0
+offset_right = -22.0
+offset_bottom = 5.0
+mouse_filter = 2
+color = Color(0.6, 0.8, 1, 1)
+
+[node name="LevelContainer" type="VBoxContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 18.0
+offset_right = -14.0
+offset_bottom = -14.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="LevelLabel" type="Label" parent="LevelContainer"]
+custom_minimum_size = Vector2(0, 78)
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 58
+
+[node name="StarsLabel" type="RichTextLabel" parent="LevelContainer"]
+custom_minimum_size = Vector2(0, 30)
+mouse_filter = 2
+bbcode_enabled = true
+scroll_active = false
+fit_content = false
+theme_override_font_sizes/normal_font_size = 24
+
+[node name="LockedLabel" type="Label" parent="LevelContainer"]
+text = "🔒 未解锁"
+horizontal_alignment = 1
+vertical_alignment = 1
+visible = false
+theme_override_colors/font_color = Color(0.55, 0.6, 0.65, 1)
+theme_override_colors/font_outline_color = Color(0.95, 0.96, 0.97, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 19

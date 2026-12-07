@@ -1,0 +1,213 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/LevelSelect.gd" id="1_select"]
+[ext_resource type="Theme" path="res://assets/ui_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/art/game_bg.png" id="3_bg"]
+
+[sub_resource type="StyleBoxFlat" id="SB_banner"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.97, 0.94, 0.86, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.2, 0.52, 0.66, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="SB_back_normal"]
+content_margin_left = 18.0
+content_margin_top = 11.0
+content_margin_right = 18.0
+content_margin_bottom = 11.0
+bg_color = Color(0.98, 0.76, 0.35, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="SB_back_hover"]
+content_margin_left = 18.0
+content_margin_top = 11.0
+content_margin_right = 18.0
+content_margin_bottom = 11.0
+bg_color = Color(1, 0.83, 0.46, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.65, 0.2, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.35, 0.3, 0.2, 0.35)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[node name="LevelSelect" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_select")
+
+[node name="Background" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+modulate = Color(0.94, 0.96, 0.97, 1)
+texture = ExtResource("3_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DimLayer" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.04, 0.1, 0.16, 0.45)
+
+[node name="ChapterPanel" type="Panel" parent="."]
+anchor_left = 0.225
+anchor_top = 0.05
+anchor_right = 0.775
+anchor_bottom = 0.152
+theme = ExtResource("2_theme")
+theme_override_styles/panel = SubResource("SB_banner")
+
+[node name="KickerLabel" type="Label" parent="ChapterPanel"]
+anchor_right = 1.0
+offset_top = 10.0
+offset_bottom = 32.0
+text = "章节"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.3, 0.45, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 15
+
+[node name="ChapterLabel" type="Label" parent="ChapterPanel"]
+anchor_top = 0.3
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "第 1 章：镜子浅滩"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 42
+
+[node name="AccentBar" type="ColorRect" parent="ChapterPanel"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 26.0
+offset_top = -7.0
+offset_right = -26.0
+offset_bottom = -3.0
+mouse_filter = 2
+color = Color(0.6, 0.8, 1, 1)
+
+[node name="TicketsPanel" type="Panel" parent="."]
+anchor_left = 0.032
+anchor_top = 0.05
+anchor_right = 0.205
+anchor_bottom = 0.152
+theme = ExtResource("2_theme")
+
+[node name="TicketIcon" type="Label" parent="TicketsPanel"]
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_right = 56.0
+text = "🎫"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 24
+
+[node name="MealTicketsLabel" type="Label" parent="TicketsPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_right = -12.0
+text = "饭票：0"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_colors/font_outline_color = Color(0.97, 0.94, 0.86, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 20
+
+[node name="LevelGrid" type="GridContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.185
+anchor_right = 0.5
+anchor_bottom = 0.845
+offset_left = -430.0
+offset_top = 0.0
+offset_right = 430.0
+offset_bottom = 0.0
+columns = 4
+theme_override_constants/h_separation = 26
+theme_override_constants/v_separation = 26
+
+[node name="NavigationPanel" type="Panel" parent="."]
+anchor_left = 0.285
+anchor_top = 0.87
+anchor_right = 0.715
+anchor_bottom = 0.955
+theme = ExtResource("2_theme")
+
+[node name="NavigationContainer" type="HBoxContainer" parent="NavigationPanel"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = -14.0
+offset_bottom = -10.0
+theme_override_constants/separation = 16
+
+[node name="PrevButton" type="Button" parent="NavigationPanel/NavigationContainer"]
+text = "← 上一章"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 19
+
+[node name="BackButton" type="Button" parent="NavigationPanel/NavigationContainer"]
+text = "返回主菜单"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_hover_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_colors/font_outline_color = Color(1, 0.95, 0.82, 0.6)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("SB_back_normal")
+theme_override_styles/hover = SubResource("SB_back_hover")
+
+[node name="NextButton" type="Button" parent="NavigationPanel/NavigationContainer"]
+text = "下一章 →"
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 19
