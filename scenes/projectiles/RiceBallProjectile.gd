@@ -2,15 +2,27 @@ extends BaseProjectile
 
 var pierce_count: int = 0
 var current_pierce: int = 0
+var burst_radius_px: float = 0.0
 
 func setup(start_pos: Vector2, target_node: Node2D, dmg: float, effect: String = ""):
 	super.setup(start_pos, target_node, dmg, effect)
 	speed = 500
 	pierce_count = 0
 	current_pierce = 0
+	burst_radius_px = 0.0
 
 func _hit_target():
 	if target and is_instance_valid(target):
+		if burst_radius_px > 0.0:
+			var hit_position: Vector2 = global_position
+			for enemy in PerformanceOptimizer.get_active_enemies():
+				if enemy == null or not is_instance_valid(enemy):
+					continue
+				if hit_position.distance_to(enemy.global_position) <= burst_radius_px:
+					enemy.take_damage(damage)
+			_release_to_pool()
+			return
+
 		var hit = target.take_damage(damage)
 
 		if hit:
@@ -24,7 +36,7 @@ func _hit_target():
 
 				for enemy in enemies:
 					if enemy != target:
-						var dist: float = position.distance_to(enemy.position)
+						var dist: float = global_position.distance_to(enemy.global_position)
 						if dist < closest_dist:
 							closest = enemy
 							closest_dist = dist
@@ -47,6 +59,9 @@ func _hit_target():
 
 func set_pierce(count: int):
 	pierce_count = count
+
+func set_burst(radius_px: float) -> void:
+	burst_radius_px = max(0.0, radius_px)
 
 func _draw():
 	draw_circle(Vector2.ZERO, 8, Color(1, 0.9, 0.8))

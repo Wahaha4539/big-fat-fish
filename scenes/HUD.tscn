@@ -1,17 +1,18 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scenes/HUD.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://assets/ui_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/VictoryScreen.tscn" id="3_victory"]
 [ext_resource type="PackedScene" path="res://scenes/DefeatScreen.tscn" id="4_defeat"]
 [ext_resource type="Texture2D" path="res://assets/art/mascot_avatar.png" id="5_avatar"]
+[ext_resource type="Texture2D" path="res://assets/ui/tutorial_finger.png" id="9_finger"]
 
 [sub_resource type="StyleBoxFlat" id="SB_footer"]
 content_margin_left = 12.0
 content_margin_top = 10.0
 content_margin_right = 12.0
 content_margin_bottom = 10.0
-bg_color = Color(0.97, 0.94, 0.86, 0.92)
+bg_color = Color(0.97, 0.94, 0.86, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -177,6 +178,32 @@ shadow_color = Color(0.35, 0.3, 0.2, 0.35)
 shadow_size = 8
 shadow_offset = Vector2(0, 3)
 
+[sub_resource type="StyleBoxFlat" id="SB_tutorial_highlight"]
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.62, 0.15, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="SB_tutorial_card"]
+bg_color = Color(0.97, 0.94, 0.86, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.52, 0.66, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.05, 0.1, 0.14, 0.4)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
 [sub_resource type="StyleBoxFlat" id="SB_avatar_frame"]
 bg_color = Color(0.85, 0.93, 0.95, 1)
 border_width_left = 3
@@ -347,12 +374,21 @@ theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("SB_secondary_normal")
 theme_override_styles/hover = SubResource("SB_secondary_hover")
 
+[node name="TutorialButton" type="Button" parent="TopPanel/ControlContainer"]
+text = "教程"
+custom_minimum_size = Vector2(80, 0)
+size_flags_horizontal = 3
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("SB_secondary_normal")
+theme_override_styles/hover = SubResource("SB_secondary_hover")
 [node name="TowerPanel" type="Panel" parent="."]
 anchor_top = 1.0
 anchor_right = 0.398
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = -170.0
+offset_top = -190.0
 offset_right = -8.0
 offset_bottom = -10.0
 theme = ExtResource("2_theme")
@@ -370,113 +406,113 @@ theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 8
 
 [node name="RiceBallButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "🍙 饭团投手
-50"
+custom_minimum_size = Vector2(130, 76)
+text = "饭团投手
+50 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="GongButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "🥣 铁盆锣
-80"
+custom_minimum_size = Vector2(130, 76)
+text = "铁盆锣
+80 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="CookerButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "🍚 守锅
-100"
+custom_minimum_size = Vector2(130, 76)
+text = "守锅
+100 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="PufferButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "🐡 埋雷
-40"
+custom_minimum_size = Vector2(130, 76)
+text = "埋雷
+40 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="JellyfishButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "⚡ 水母
-90"
+custom_minimum_size = Vector2(130, 76)
+text = "水母
+90 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="FridgeButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "🧊 冰箱
-70"
+custom_minimum_size = Vector2(130, 76)
+text = "冰箱
+70 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="OfficeButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "🏢 办公室
-120"
+custom_minimum_size = Vector2(130, 76)
+text = "办公室
+120 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="LampButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "💡 台灯
-60"
+custom_minimum_size = Vector2(130, 76)
+text = "台灯
+60 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="BaitButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "🍘 诱饵碗
-30"
+custom_minimum_size = Vector2(130, 76)
+text = "诱饵碗
+30 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="DistillationButton" type="Button" parent="TowerPanel/TowerGrid"]
-custom_minimum_size = Vector2(110, 68)
-text = "🔬 主厨
-200"
+custom_minimum_size = Vector2(130, 76)
+text = "主厨
+200 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 4
 
 [node name="DialoguePanel" type="Panel" parent="."]
@@ -534,7 +570,7 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 2.0
-offset_top = -170.0
+offset_top = -190.0
 offset_right = -12.0
 offset_bottom = -10.0
 theme = ExtResource("2_theme")
@@ -550,61 +586,178 @@ offset_bottom = -10.0
 theme_override_constants/separation = 8
 
 [node name="BasinBonkButton" type="Button" parent="AbilitiesPanel/AbilitiesContainer"]
-custom_minimum_size = Vector2(0, 68)
-text = "🥣 铁盆哐当
+custom_minimum_size = Vector2(0, 76)
+text = "铁盆哐当
 30 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 3
 theme_override_styles/normal = SubResource("SB_ability_normal")
 theme_override_styles/hover = SubResource("SB_ability_hover")
 theme_override_styles/pressed = SubResource("SB_ability_pressed")
 
 [node name="BigBiteButton" type="Button" parent="AbilitiesPanel/AbilitiesContainer"]
-custom_minimum_size = Vector2(0, 68)
-text = "🦷 啊呜大咬
+custom_minimum_size = Vector2(0, 76)
+text = "啊呜大咬
 50 米"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 3
 theme_override_styles/normal = SubResource("SB_ability_normal")
 theme_override_styles/hover = SubResource("SB_ability_hover")
 theme_override_styles/pressed = SubResource("SB_ability_pressed")
 
 [node name="DeepThinkButton" type="Button" parent="AbilitiesPanel/AbilitiesContainer"]
-custom_minimum_size = Vector2(0, 68)
-text = "💭 深海思考
+custom_minimum_size = Vector2(0, 76)
+text = "深海思考
 免费"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 3
 theme_override_styles/normal = SubResource("SB_ability_normal")
 theme_override_styles/hover = SubResource("SB_ability_hover")
 theme_override_styles/pressed = SubResource("SB_ability_pressed")
 
 [node name="ImGoingToEatButton" type="Button" parent="AbilitiesPanel/AbilitiesContainer"]
-custom_minimum_size = Vector2(0, 68)
-text = "🍽️ 吃饭
+custom_minimum_size = Vector2(0, 76)
+text = "吃饭
 每关一次"
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_theme")
 theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 20
 theme_override_constants/line_spacing = 3
 theme_override_styles/normal = SubResource("SB_ability_normal")
 theme_override_styles/hover = SubResource("SB_ability_hover")
 theme_override_styles/pressed = SubResource("SB_ability_pressed")
 
+
+[node name="TutorialLayer" type="CanvasLayer" parent="."]
+layer = 20
+visible = false
+
+[node name="TutorialRoot" type="Control" parent="TutorialLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MaskTop" type="ColorRect" parent="TutorialLayer/TutorialRoot"]
+offset_right = 1920.0
+offset_bottom = 1.0
+mouse_filter = 0
+color = Color(0, 0, 0, 0.45)
+
+[node name="MaskBottom" type="ColorRect" parent="TutorialLayer/TutorialRoot"]
+offset_top = 1079.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 0
+color = Color(0, 0, 0, 0.45)
+
+[node name="MaskLeft" type="ColorRect" parent="TutorialLayer/TutorialRoot"]
+offset_top = 1.0
+offset_right = 1.0
+offset_bottom = 1079.0
+mouse_filter = 0
+color = Color(0, 0, 0, 0.45)
+
+[node name="MaskRight" type="ColorRect" parent="TutorialLayer/TutorialRoot"]
+offset_left = 1919.0
+offset_top = 1.0
+offset_right = 1920.0
+offset_bottom = 1079.0
+mouse_filter = 0
+color = Color(0, 0, 0, 0.45)
+
+[node name="HighlightBox" type="Panel" parent="TutorialLayer/TutorialRoot"]
+offset_left = 60.0
+offset_top = 250.0
+offset_right = 1860.0
+offset_bottom = 750.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_tutorial_highlight")
+
+[node name="Finger" type="TextureRect" parent="TutorialLayer/TutorialRoot"]
+offset_left = 900.0
+offset_top = 500.0
+offset_right = 996.0
+offset_bottom = 660.0
+mouse_filter = 2
+visible = false
+texture = ExtResource("9_finger")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TutorialCard" type="Panel" parent="TutorialLayer/TutorialRoot"]
+offset_left = 610.0
+offset_top = 110.0
+offset_right = 1330.0
+offset_bottom = 350.0
+mouse_filter = 1
+theme_override_styles/panel = SubResource("SB_tutorial_card")
+
+[node name="Title" type="Label" parent="TutorialLayer/TutorialRoot/TutorialCard"]
+offset_left = 24.0
+offset_top = 14.0
+offset_right = 696.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 26
+
+[node name="Body" type="Label" parent="TutorialLayer/TutorialRoot/TutorialCard"]
+offset_left = 24.0
+offset_top = 58.0
+offset_right = 696.0
+offset_bottom = 148.0
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 20
+
+[node name="Footer" type="HBoxContainer" parent="TutorialLayer/TutorialRoot/TutorialCard"]
+offset_left = 24.0
+offset_top = 162.0
+offset_right = 696.0
+offset_bottom = 222.0
+theme_override_constants/separation = 10
+
+[node name="StepLabel" type="Label" parent="TutorialLayer/TutorialRoot/TutorialCard/Footer"]
+size_flags_horizontal = 3
+text = "第 1/6 步"
+vertical_alignment = 1
+theme_override_colors/font_color = Color(0.32, 0.42, 0.5, 1)
+theme_override_font_sizes/font_size = 16
+
+[node name="SkipButton" type="Button" parent="TutorialLayer/TutorialRoot/TutorialCard/Footer"]
+text = "跳过教程"
+custom_minimum_size = Vector2(130, 48)
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.08, 0.23, 0.33, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("SB_secondary_normal")
+theme_override_styles/hover = SubResource("SB_secondary_hover")
+
+[node name="NextButton" type="Button" parent="TutorialLayer/TutorialRoot/TutorialCard/Footer"]
+text = "下一步"
+custom_minimum_size = Vector2(130, 48)
+theme = ExtResource("2_theme")
+theme_override_colors/font_color = Color(0.16, 0.1, 0.02, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("SB_nextwave_normal")
+theme_override_styles/hover = SubResource("SB_nextwave_hover")
 [node name="MessageLabel" type="Label" parent="."]
 anchor_left = 0.29
 anchor_top = 0.14

@@ -102,7 +102,7 @@ const TOWERS = {
 		"short_name": "埋雷",
 		"job": "种下河豚雷，然后礼貌地后退。",
 		"description": "手动引爆的爆发伤害",
-		"cost": 40,
+		"cost": 60,
 		"damage": 30,
 		"burst_radius": 2.5,
 		"fire_interval": 1.0,

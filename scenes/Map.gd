@@ -53,43 +53,43 @@ const CHAPTER_SPECS := {
 # 每章沙土色系（路径填充/路径边缘）+ 可建格青蓝系（填充/描边）
 const CHAPTER_PALETTE := {
 	1: {
-		"path_fill": Color(0.87, 0.76, 0.53, 0.5),
-		"path_edge": Color(0.55, 0.42, 0.25, 0.5),
+		"path_fill": Color(0.87, 0.76, 0.53, 0.92),
+		"path_edge": Color(0.55, 0.42, 0.25, 0.95),
 		"build_fill": Color(0.09, 0.38, 0.42, 0.2),
 		"build_line": Color(0.52, 0.88, 0.86, 0.14),
 		"grid": Color(0.62, 0.86, 0.92, 0.05)
 	},
 	2: {
-		"path_fill": Color(0.78, 0.82, 0.58, 0.5),
-		"path_edge": Color(0.42, 0.48, 0.28, 0.5),
+		"path_fill": Color(0.78, 0.82, 0.58, 0.92),
+		"path_edge": Color(0.42, 0.48, 0.28, 0.95),
 		"build_fill": Color(0.1, 0.38, 0.44, 0.2),
 		"build_line": Color(0.5, 0.88, 0.82, 0.14),
 		"grid": Color(0.66, 0.9, 0.78, 0.05)
 	},
 	3: {
-		"path_fill": Color(0.85, 0.92, 0.96, 0.55),
-		"path_edge": Color(0.45, 0.58, 0.7, 0.5),
+		"path_fill": Color(0.85, 0.92, 0.96, 0.92),
+		"path_edge": Color(0.45, 0.58, 0.7, 0.95),
 		"build_fill": Color(0.1, 0.34, 0.48, 0.2),
 		"build_line": Color(0.5, 0.84, 0.94, 0.14),
 		"grid": Color(0.62, 0.86, 0.96, 0.05)
 	},
 	4: {
-		"path_fill": Color(0.93, 0.86, 0.7, 0.5),
-		"path_edge": Color(0.6, 0.5, 0.32, 0.5),
+		"path_fill": Color(0.93, 0.86, 0.7, 0.92),
+		"path_edge": Color(0.6, 0.5, 0.32, 0.95),
 		"build_fill": Color(0.12, 0.3, 0.48, 0.2),
 		"build_line": Color(0.52, 0.8, 0.92, 0.14),
 		"grid": Color(0.74, 0.86, 0.9, 0.05)
 	},
 	5: {
-		"path_fill": Color(0.86, 0.8, 0.92, 0.5),
-		"path_edge": Color(0.52, 0.44, 0.64, 0.5),
+		"path_fill": Color(0.86, 0.8, 0.92, 0.92),
+		"path_edge": Color(0.52, 0.44, 0.64, 0.95),
 		"build_fill": Color(0.2, 0.28, 0.52, 0.2),
 		"build_line": Color(0.66, 0.76, 0.98, 0.14),
 		"grid": Color(0.8, 0.76, 0.96, 0.05)
 	},
 	6: {
-		"path_fill": Color(0.8, 0.7, 0.88, 0.5),
-		"path_edge": Color(0.48, 0.34, 0.62, 0.55),
+		"path_fill": Color(0.8, 0.7, 0.88, 0.92),
+		"path_edge": Color(0.48, 0.34, 0.62, 0.95),
 		"build_fill": Color(0.26, 0.24, 0.54, 0.2),
 		"build_line": Color(0.76, 0.66, 0.98, 0.14),
 		"grid": Color(0.82, 0.72, 0.98, 0.05)
@@ -177,16 +177,31 @@ func clear_map() -> void:
 
 func _build_decor(rng: RandomNumberGenerator) -> void:
 	_decor.clear()
-	for i in range(52):
-		var t := Vector2i(rng.randi_range(1, map_size.x - 2), rng.randi_range(1, map_size.y - 2))
-		if _path_tiles.has(t):
+	var decor_kinds: Array[String] = [
+		"seagrass", "seagrass", "coral", "shell", "pebble", "bubble", "sand_ripple", "star"
+	]
+	var target_count: int = rng.randi_range(180, 240)
+	var attempts: int = 0
+	while _decor.size() < target_count and attempts < target_count * 8:
+		attempts += 1
+		var tile: Vector2i = Vector2i(rng.randi_range(1, map_size.x - 2), rng.randi_range(1, map_size.y - 2))
+		if _path_tiles.has(tile) or special_tiles.has(tile):
 			continue
+		var on_buildable: bool = buildable_tiles.has(tile)
+		var local_x: float = rng.randf_range(8.0, 56.0)
+		var local_y: float = rng.randf_range(8.0, 56.0)
+		# Keep buildable centers readable: place decoration near a tile edge instead.
+		if on_buildable:
+			local_x = 10.0 if rng.randf() < 0.5 else 54.0
+			local_y = rng.randf_range(12.0, 52.0)
 		_decor.append({
-			"pos": Vector2(t.x * TILE_SIZE + rng.randf_range(10.0, 54.0), t.y * TILE_SIZE + rng.randf_range(10.0, 54.0)),
-			"r": rng.randf_range(1.6, 3.2),
-			"alpha": rng.randf_range(0.08, 0.2),
-			"star": rng.randf() < 0.35
-		})
+			"kind": decor_kinds[rng.randi_range(0, decor_kinds.size() - 1)],
+			"pos": Vector2(tile.x * TILE_SIZE + local_x, tile.y * TILE_SIZE + local_y),
+			"r": rng.randf_range(2.0, 5.0),
+			"alpha": rng.randf_range(0.25, 0.6),
+			"scale": rng.randf_range(0.75, 1.25),
+			"angle": rng.randf_range(-0.35, 0.35)
+			})
 
 func tile_to_pixel(t: Vector2) -> Vector2:
 	return Vector2(t.x * TILE_SIZE + TILE_SIZE * 0.5, t.y * TILE_SIZE + TILE_SIZE * 0.5)
@@ -480,10 +495,14 @@ func _draw() -> void:
 	_draw_decor()
 	_draw_buildable()
 	_draw_specials()
-	for lane in paths:
+	for i in range(paths.size()):
+		var lane: Array = paths[i]
 		_draw_lane(lane)
+		if not lane.is_empty():
+			_draw_spawn(lane[0], lane)
+			if i > 0 and lane.size() > 1:
+				_draw_lane_end(lane[lane.size() - 1])
 	if not paths.is_empty() and not paths[0].is_empty():
-		_draw_spawn(paths[0][0])
 		_draw_cooker(paths[0][paths[0].size() - 1])
 
 func _draw_grid() -> void:
@@ -498,28 +517,77 @@ func _draw_grid() -> void:
 func _draw_decor() -> void:
 	for d in _decor:
 		var pos: Vector2 = d["pos"]
-		var r: float = d["r"]
-		var col := Color(1, 1, 1, float(d["alpha"]))
-		if bool(d["star"]):
-			var star := PackedVector2Array([
-				pos + Vector2(0, -r * 2.2), pos + Vector2(r * 0.7, -r * 0.7),
-				pos + Vector2(r * 2.2, 0), pos + Vector2(r * 0.7, r * 0.7),
-				pos + Vector2(0, r * 2.2), pos + Vector2(-r * 0.7, r * 0.7),
-				pos + Vector2(-r * 2.2, 0), pos + Vector2(-r * 0.7, -r * 0.7)])
-			draw_colored_polygon(star, col)
-		else:
-			draw_circle(pos, r, col)
+		var kind: String = str(d["kind"])
+		var radius: float = float(d["r"])
+		var alpha: float = float(d["alpha"])
+		var scale: float = float(d["scale"])
+		var angle: float = float(d["angle"])
+		match kind:
+			"seagrass":
+				var grass_color: Color = Color(0.25, 0.78, 0.5, alpha)
+				for blade in range(3):
+					var base: Vector2 = pos + Vector2((blade - 1) * 4.0, 8.0) * scale
+					var lean: float = (blade - 1) * 3.0
+					var tip: Vector2 = base + Vector2(lean, -rngf_for_decor(radius, scale) * 5.0 - 20.0 * scale)
+					draw_line(base, tip, grass_color, 2.0 * scale, true)
+					draw_arc(base + (tip - base) * 0.48, 7.0 * scale, -PI * 0.78, -PI * 0.08, 8, grass_color, 1.5 * scale)
+			"coral":
+				var coral_color: Color = Color(1.0, 0.42, 0.36, alpha)
+				if int(radius * 10.0) % 2 == 0:
+					coral_color = Color(1.0, 0.62, 0.3, alpha)
+				draw_circle(pos, 5.0 * scale, coral_color)
+				draw_circle(pos + Vector2(7, -3) * scale, 3.5 * scale, coral_color.lightened(0.12))
+				draw_circle(pos + Vector2(-6, 2) * scale, 3.0 * scale, coral_color.darkened(0.08))
+			"shell":
+				var shell_color: Color = Color(1.0, 0.86, 0.68, alpha)
+				var shell_center: Vector2 = pos + Vector2(0, 3) * scale
+				draw_arc(shell_center, 8.0 * scale, PI, TAU, 12, shell_color, 2.0 * scale)
+				for rib in range(3):
+					var x: float = (rib - 1) * 4.0 * scale
+					draw_line(shell_center, shell_center + Vector2(x, -7.0 * scale), shell_color, 1.0 * scale)
+			"pebble":
+				var pebble_color: Color = Color(0.38, 0.55, 0.64, alpha)
+				var pebble_size: Vector2 = Vector2(8.0, 4.5) * scale
+				var pebble_points: PackedVector2Array = PackedVector2Array([
+					pos + Vector2(-pebble_size.x, 0), pos + Vector2(-pebble_size.x * 0.45, -pebble_size.y),
+					pos + Vector2(pebble_size.x * 0.65, -pebble_size.y * 0.75), pos + Vector2(pebble_size.x, 0),
+					pos + Vector2(pebble_size.x * 0.45, pebble_size.y), pos + Vector2(-pebble_size.x * 0.65, pebble_size.y * 0.75)
+				])
+				draw_colored_polygon(pebble_points, pebble_color)
+				draw_polyline(pebble_points, pebble_color.lightened(0.25), 1.0)
+			"bubble":
+				var bubble_color: Color = Color(0.72, 0.92, 1.0, alpha * 0.65)
+				draw_arc(pos, radius * 2.0, 0.0, TAU, 14, bubble_color, 1.4)
+				draw_arc(pos + Vector2(radius * 2.6, -radius * 1.7), radius, 0.0, TAU, 12, bubble_color, 1.0)
+			"sand_ripple":
+				var ripple_color: Color = Color(1.0, 0.9, 0.7, alpha * 0.7)
+				for ripple in range(2):
+					var offset: Vector2 = Vector2(0, float(ripple) * 5.0 * scale)
+					draw_arc(pos + offset, 9.0 * scale, PI * 0.12 + angle, PI * 0.88 + angle, 10, ripple_color, 1.3 * scale)
+			"star":
+				var star_color: Color = Color(1.0, 0.94, 0.7, alpha * 0.8)
+				var star: PackedVector2Array = PackedVector2Array([
+					pos + Vector2(0, -radius * 2.2), pos + Vector2(radius * 0.7, -radius * 0.7),
+					pos + Vector2(radius * 2.2, 0), pos + Vector2(radius * 0.7, radius * 0.7),
+					pos + Vector2(0, radius * 2.2), pos + Vector2(-radius * 0.7, radius * 0.7),
+					pos + Vector2(-radius * 2.2, 0), pos + Vector2(-radius * 0.7, -radius * 0.7)
+				])
+				draw_colored_polygon(star, star_color)
+
+func rngf_for_decor(radius: float, scale: float) -> float:
+	return radius * 2.0 + scale * 4.0
 
 func _draw_buildable() -> void:
 	var fill: Color = _palette.get("build_fill", Color(0.09, 0.38, 0.42, 0.2))
+	fill.a *= 0.5
 	var line: Color = _palette.get("build_line", Color(0.52, 0.88, 0.86, 0.14))
 	var sb := _pad_box(fill, line, 1, 12, "build_%d" % _chapter)
-	var dot := Color(line.r, line.g, line.b, min(0.5, line.a * 2.5))
+	var dot := Color(line.r, line.g, line.b, min(0.28, line.a * 1.6))
 	for tile in buildable_tiles:
 		var p: Vector2 = Vector2(tile.x * TILE_SIZE, tile.y * TILE_SIZE)
-		var rect := Rect2(p + Vector2(5, 5), Vector2(TILE_SIZE - 10, TILE_SIZE - 10))
+		var rect := Rect2(p + Vector2(8, 8), Vector2(TILE_SIZE - 16, TILE_SIZE - 16))
 		draw_style_box(sb, rect)
-		draw_circle(p + Vector2(TILE_SIZE * 0.5, TILE_SIZE * 0.5), 2.5, dot)
+		draw_circle(p + Vector2(TILE_SIZE * 0.5, TILE_SIZE * 0.5), 1.5, dot)
 
 func _draw_specials() -> void:
 	for tile in special_tiles.keys():
@@ -567,8 +635,8 @@ func _draw_specials() -> void:
 				draw_circle(c, 2.5, snow)
 
 func _draw_lane(lane: Array) -> void:
-	var fill: Color = _palette.get("path_fill", Color(0.87, 0.76, 0.53, 0.5))
-	var edge: Color = _palette.get("path_edge", Color(0.55, 0.42, 0.25, 0.5))
+	var fill: Color = _palette.get("path_fill", Color(0.87, 0.76, 0.53, 0.92))
+	var edge: Color = _palette.get("path_edge", Color(0.55, 0.42, 0.25, 0.95))
 
 	# 柔和投影 → 描边带 → 内芯带 → 圆头拐点 → 中央虚点小径
 	for i in range(lane.size() - 1):
@@ -578,7 +646,7 @@ func _draw_lane(lane: Array) -> void:
 		if d0.length() < 0.01:
 			continue
 		var n0 := Vector2(-d0.normalized().y, d0.normalized().x)
-		_draw_ribbon(a0 + Vector2(0, 4), b0 + Vector2(0, 4), n0, 34.0, Color(0.05, 0.1, 0.14, 0.10))
+		_draw_ribbon(a0 + Vector2(0, 4), b0 + Vector2(0, 4), n0, 62.0, Color(0.05, 0.1, 0.14, 0.10))
 
 	for i in range(lane.size() - 1):
 		var a: Vector2 = tile_to_pixel(lane[i])
@@ -588,13 +656,13 @@ func _draw_lane(lane: Array) -> void:
 			continue
 		d = d.normalized()
 		var n := Vector2(-d.y, d.x)
-		_draw_ribbon(a, b, n, 30.0, edge)
-		_draw_ribbon(a, b, n, 22.0, fill)
+		_draw_ribbon(a, b, n, 58.0, edge)
+		_draw_ribbon(a, b, n, 50.0, fill)
 
 	for point in lane:
 		var pc: Vector2 = tile_to_pixel(point)
-		draw_circle(pc, 15.0, edge)
-		draw_circle(pc, 11.0, fill)
+		draw_circle(pc, 29.0, edge)
+		draw_circle(pc, 25.0, fill)
 
 	var dot_col := Color(min(1.0, fill.r + 0.18), min(1.0, fill.g + 0.18), min(1.0, fill.b + 0.18), 0.55)
 	for i in range(lane.size() - 1):
@@ -603,7 +671,7 @@ func _draw_lane(lane: Array) -> void:
 		var seg: Vector2 = b - a
 		var steps: int = int(seg.length() / 48.0)
 		for s in range(1, steps + 1):
-			draw_circle(a + seg * (float(s) / float(steps + 1)), 2.5, dot_col)
+			draw_circle(a + seg * (float(s) / float(steps + 1)), 3.5, dot_col)
 
 func _draw_ribbon(a: Vector2, b: Vector2, n: Vector2, width: float, color: Color) -> void:
 	var half: float = width * 0.5
@@ -612,19 +680,26 @@ func _draw_ribbon(a: Vector2, b: Vector2, n: Vector2, width: float, color: Color
 	])
 	draw_colored_polygon(quad, color)
 
-func _draw_spawn(tile: Vector2) -> void:
+func _draw_spawn(tile: Vector2, lane: Array) -> void:
 	var c: Vector2 = tile_to_pixel(tile)
-	draw_circle(c, 26.0, Color(0.05, 0.08, 0.12, 0.35))
-	draw_circle(c, 20.0, COL_SPAWN)
-	draw_arc(c, 24.0, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
+	draw_circle(c, 30.0, Color(0.05, 0.08, 0.12, 0.35))
+	draw_circle(c, 23.0, COL_SPAWN)
+	draw_arc(c, 27.0, 0, TAU, 40, Color(1, 1, 1, 0.55), 2.5)
 
 	var arrow_dir: Vector2 = Vector2.RIGHT
-	if paths.size() > 0 and paths[0].size() > 1:
-		arrow_dir = (tile_to_pixel(paths[0][1]) - c).normalized()
-	var tip: Vector2 = c + arrow_dir * 26.0
-	var side := Vector2(-arrow_dir.y, arrow_dir.x)
-	var tri := PackedVector2Array([tip, c + side * 12.0, c - side * 12.0])
+	if lane.size() > 1:
+		arrow_dir = (tile_to_pixel(lane[1]) - c).normalized()
+	var tip: Vector2 = c + arrow_dir * 29.0
+	var side: Vector2 = Vector2(-arrow_dir.y, arrow_dir.x)
+	var tri := PackedVector2Array([tip, c + side * 13.0, c - side * 13.0])
 	draw_colored_polygon(tri, Color(1.0, 0.9, 0.85, 0.95))
+
+func _draw_lane_end(tile: Vector2) -> void:
+	var c: Vector2 = tile_to_pixel(tile)
+	draw_circle(c, 25.0, Color(0.05, 0.08, 0.12, 0.28))
+	draw_arc(c, 21.0, 0.0, TAU, 32, COL_SPAWN, 4.0)
+	draw_arc(c, 14.0, 0.0, TAU, 24, Color(1.0, 0.9, 0.72, 0.9), 2.0)
+	draw_line(c + Vector2(-12, 0), c + Vector2(12, 0), Color(1.0, 0.9, 0.72, 0.85), 2.0)
 
 func _draw_cooker(tile: Vector2) -> void:
 	var c: Vector2 = tile_to_pixel(tile)

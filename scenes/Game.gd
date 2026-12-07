@@ -24,6 +24,8 @@ var projectiles: Array = []
 var wave_in_progress: bool = false
 var leftover_timer: Timer = Timer.new()
 var game_speed: float = 1.0
+var _tutorial_wave_started: bool = false
+var _tutorial_pending_first_wave: bool = false
 
 func _ready() -> void:
 	leftover_timer.wait_time = 10.0
@@ -40,6 +42,7 @@ func _ready() -> void:
 	hud.ability_used.connect(_on_ability_used)
 	hud.next_wave_requested.connect(_on_next_wave_requested)
 	hud.pause_requested.connect(_on_pause_requested)
+	hud.tutorial_finished.connect(_on_tutorial_finished)
 
 	var chapter: int = Global.get_level_chapter(Global.current_level)
 	if CHAPTER_BACKGROUNDS.has(chapter):
@@ -50,8 +53,19 @@ func _ready() -> void:
 	Global.set_bowls(int(level_data["bowls"]))
 
 	map.generate_map(Global.current_level)
-	_start_wave(1)
+	if Global.current_level == 1 and not hud.is_tutorial_done():
+		_tutorial_pending_first_wave = true
+		hud.start_tutorial(true)
+	else:
+		_start_wave(1)
 	_play_music("gameplay")
+
+func _on_tutorial_finished() -> void:
+	_tutorial_pending_first_wave = false
+	if _tutorial_wave_started:
+		return
+	_tutorial_wave_started = true
+	_start_wave(1)
 
 func _play_music(track: String) -> void:
 	if has_node("/root/AudioManager"):
@@ -157,6 +171,12 @@ func _on_ability_used(ability_id: String, target_position: Vector2) -> void:
 	_sfx("ability_use")
 
 func _on_next_wave_requested() -> void:
+	if _tutorial_pending_first_wave:
+		_tutorial_pending_first_wave = false
+		_tutorial_wave_started = true
+		_start_wave(1)
+		hud.notify_wave_started()
+		return
 	if not wave_in_progress:
 		var bonus: int = int((30 + (5 * Global.current_wave)) * 0.2)
 		Global.set_rice(Global.rice + bonus)

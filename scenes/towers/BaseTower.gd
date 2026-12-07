@@ -32,8 +32,9 @@ var _frames_by_view: Dictionary = {}
 var _idle_by_view: Dictionary = {}
 var _view: String = "front"
 var _face_left: bool = false
-var _ambient_t: float = 0.0
 var _buff_fire_mult: float = 1.0
+var _passive_tick_cooldown: float = 0.0
+var _lure_cooldown: float = 0.0
 
 static var _frame_cache: Dictionary = {}
 
@@ -48,7 +49,7 @@ func _ready() -> void:
 	add_to_group("towers")
 	PerformanceOptimizer.register_tower(self)
 	if tower_data.is_empty():
-		tower_data = GameData.get_tower_data(tower_type)
+		tower_data = GameData.get_tower_data(tower_type).duplicate(true)
 	_apply_stats()
 	_refresh_visuals()
 
@@ -60,7 +61,7 @@ func _exit_tree() -> void:
 func setup(type: String, pos: Vector2) -> void:
 	tower_type = type
 	position = pos
-	tower_data = GameData.get_tower_data(tower_type)
+	tower_data = GameData.get_tower_data(tower_type).duplicate(true)
 	_bob_phase = _phase_for(tower_type, pos)
 	_apply_stats()
 	if is_inside_tree():
@@ -108,7 +109,9 @@ func _process(delta: float) -> void:
 
 	_bob_time += delta
 	_update_body_motion(delta)
+	_validate_current_target()
 	_update_attack_anim(delta)
+	_process_passive_effects(delta)
 
 	var interval: float = _fire_interval_scaled()
 	if interval <= 0.0:
@@ -116,8 +119,6 @@ func _process(delta: float) -> void:
 
 	attack_cooldown = max(0.0, attack_cooldown - delta)
 
-	if current_target != null and not is_instance_valid(current_target):
-		current_target = null
 	if current_target == null:
 		current_target = _find_target()
 
@@ -125,6 +126,78 @@ func _process(delta: float) -> void:
 		_update_facing(current_target.global_position - global_position)
 	if current_target != null and attack_cooldown <= 0.0:
 		_fire_at_target(current_target)
+
+func _process_passive_effects(delta: float) -> void:
+	if tower_type == "leftover_fridge" or tower_type == "anglerfish_lamp":
+		_passive_tick_cooldown = max(0.0, _passive_tick_cooldown - delta)
+		if _passive_tick_cooldown > 0.0:
+			return
+		_passive_tick_cooldown = 0.5
+		for enemy in PerformanceOptimizer.get_active_enemies():
+			if enemy == null or not is_instance_valid(enemy):
+				continue
+			var distance: float = global_position.distance_to(enemy.global_position)
+			if tower_type == "leftover_fridge":
+				var slow_radius: float = float(tower_data.get("slow_radius", 0.0)) * TILE_SIZE
+				if distance <= slow_radius and enemy.has_method("apply_slow"):
+					enemy.apply_slow(float(tower_data.get("slow_amount", 0.0)), 0.7)
+			elif distance <= float(tower_data.get("reveal_range", 0.0)) * TILE_SIZE:
+				if enemy.has_method("set"):
+					enemy.set("revealed", true)
+					enemy.set("reveal_damage_bonus", max(float(enemy.get("reveal_damage_bonus")), float(tower_data.get("aura_damage_bonus", 0.0))))
+	elif tower_type == "bait_rice_bowl":
+		_lure_cooldown = max(0.0, _lure_cooldown - delta)
+		if _lure_cooldown > 0.0:
+			return
+		var lure_radius: float = float(tower_data.get("lure_radius", 0.0)) * TILE_SIZE
+		var nearby: Array[Node2D] = []
+		for enemy in PerformanceOptimizer.get_active_enemies():
+			if enemy != null and is_instance_valid(enemy) and global_position.distance_to(enemy.global_position) <= lure_radius:
+				nearby.append(enemy)
+		if nearby.is_empty():
+			return
+		for enemy in nearby:
+			if enemy.has_method("apply_slow"):
+				enemy.apply_slow(1.0, float(tower_data.get("lure_duration", 0.0)))
+		_lure_cooldown = 8.0
+		_hop = 1.0
+		_start_attack_anim()
+		_play_tower_fire_sound()
+
+func _play_tower_fire_sound() -> void:
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").play_sound("tower_fire")
+
+func _is_target_valid(target_node: Node2D) -> bool:
+	if target_node == null or not is_instance_valid(target_node):
+		return false
+	if not target_node.visible or target_node.process_mode == Node.PROCESS_MODE_DISABLED:
+		return false
+	if not PerformanceOptimizer.get_active_enemies().has(target_node):
+		return false
+	var target_hp: Variant = target_node.get("current_hp")
+	if target_hp != null and float(target_hp) <= 0.0:
+		return false
+	return global_position.distance_to(target_node.global_position) <= range_px
+
+func _reset_attack_animation() -> void:
+	_anim_idx = 0
+	_anim_t = 0.0
+	_idle_idx = -1
+	if _idle_frames.size() >= 2:
+		_update_idle(0.0)
+	elif _idle_frames.size() == 1 and body != null:
+		body.texture = _idle_frames[0]
+	elif _job_frames.size() > 0 and body != null:
+		body.texture = _job_frames[0]
+
+func _clear_target_and_reset_attack() -> void:
+	current_target = null
+	_reset_attack_animation()
+
+func _validate_current_target() -> void:
+	if current_target != null and not _is_target_valid(current_target):
+		_clear_target_and_reset_attack()
 
 func _update_facing(d: Vector2) -> void:
 	var want: String = "front"
@@ -199,12 +272,6 @@ func _update_attack_anim(delta: float) -> void:
 		return
 	# Not attacking: play the idle loop if this job has one.
 	_update_idle(delta)
-	if _fire_interval_scaled() <= 0.0 and _job_frames.size() >= 4:
-		# Support towers (no firing cycle) show their action as an ambient flourish.
-		_ambient_t += delta
-		if _ambient_t >= 7.0:
-			_ambient_t = 0.0
-			_start_attack_anim()
 
 func _update_idle(delta: float) -> void:
 	if _idle_frames.size() < 2 or body == null:
@@ -219,25 +286,136 @@ func _update_idle(delta: float) -> void:
 		body.texture = _idle_frames[idx]
 
 func _fire_at_target(target_node: Node2D) -> void:
-	var damage: float = float(tower_data.get("damage", 0.0))
+	if not _is_target_valid(target_node):
+		if target_node == current_target:
+			_clear_target_and_reset_attack()
+		return
+
 	attack_cooldown = _fire_interval_scaled()
 	_hop = 1.0
 	_start_attack_anim()
-	if damage <= 0.0:
-		return
+	var damage_mult: float = _damage_multiplier()
+	var damage: float = float(tower_data.get("damage", 0.0)) * damage_mult
+	var projectile_parent: Node = _projectile_parent()
 
+	match tower_type:
+		"iron_basin_gong":
+			var aoe_radius: float = float(tower_data.get("aoe_radius", 0.0)) * TILE_SIZE
+			for enemy in PerformanceOptimizer.get_active_enemies():
+				if enemy != null and is_instance_valid(enemy) and target_node.global_position.distance_to(enemy.global_position) <= aoe_radius:
+					if enemy.has_method("apply_slow"):
+						enemy.apply_slow(1.0, float(tower_data.get("stun_duration", 0.0)))
+			var basin: Node2D = PerformanceOptimizer.acquire_basin(projectile_parent)
+			basin.setup_basin(global_position, target_node.global_position, float(tower_data.get("stun_duration", 0.0)))
+			_play_tower_fire_sound()
+		"rice_cooker_turret":
+			var duration: float = float(tower_data.get("damage_duration", 0.0))
+			if duration > 0.0 and target_node.has_method("apply_burn"):
+				target_node.apply_burn(damage / duration, duration)
+			_spawn_rice_ball(target_node, 0.0)
+			_play_tower_fire_sound()
+		"pufferfish_mine":
+			var mine: Node2D = _spawn_rice_ball(target_node, damage)
+			if mine.has_method("set_burst"):
+				mine.set_burst(float(tower_data.get("burst_radius", 0.0)) * TILE_SIZE)
+			_play_tower_fire_sound()
+		"jellyfish_coil":
+			_fire_chain(target_node, damage, projectile_parent)
+			_play_tower_fire_sound()
+		"outsource_fish_office":
+			_spawn_rice_ball(target_node, damage)
+			var selected: Array[Node2D] = []
+			var helper_count: int = int(tower_data.get("helper_count", 0))
+			for i in range(helper_count):
+				var helper_target: Node2D = _nearest_other_target(selected, target_node)
+				if helper_target == null:
+					helper_target = target_node
+				_spawn_rice_ball(helper_target, damage * 0.5)
+				if helper_target != target_node:
+					selected.append(helper_target)
+			_play_tower_fire_sound()
+		"distillation_tower":
+			_spawn_rice_ball(target_node, damage)
+			var copied_damage: float = _strongest_adjacent_tower_damage()
+			if copied_damage > 0.0:
+				_spawn_rice_ball(target_node, copied_damage * float(tower_data.get("copy_ratio", 0.0)) * damage_mult)
+			_play_tower_fire_sound()
+		_:
+			if damage > 0.0:
+				_spawn_rice_ball(target_node, damage)
+			_play_tower_fire_sound()
+
+func _damage_multiplier() -> float:
 	var damage_mult: float = 1.0
 	for buff in buffs.values():
 		damage_mult *= float(buff.get("damage_mult", 1.0))
+	return damage_mult
 
+func _projectile_parent() -> Node:
 	var projectile_parent: Node = get_tree().current_scene.get_node_or_null("ProjectilesContainer")
 	if projectile_parent == null:
 		projectile_parent = get_parent()
-	var projectile: Node2D = PerformanceOptimizer.acquire_rice_ball(projectile_parent)
-	projectile.setup(global_position + Vector2(0, -10), target_node, damage * damage_mult, str(tower_data.get("special", "")))
+	return projectile_parent
 
-	if has_node("/root/AudioManager"):
-		get_node("/root/AudioManager").play_sound("tower_fire")
+func _spawn_rice_ball(target_node: Node2D, amount: float) -> Node2D:
+	var projectile: Node2D = PerformanceOptimizer.acquire_rice_ball(_projectile_parent())
+	projectile.setup(global_position + Vector2(0, -10), target_node, amount)
+	return projectile
+
+func _fire_chain(first_target: Node2D, amount: float, projectile_parent: Node) -> void:
+	var hit_targets: Array[Node2D] = []
+	var previous: Node2D = first_target
+	var chain_count: int = int(tower_data.get("chain_count", 0))
+	for i in range(chain_count):
+		if previous == null or not is_instance_valid(previous):
+			break
+		hit_targets.append(previous)
+		previous.take_damage(amount)
+		var arc: Node2D = PerformanceOptimizer.acquire_rice_ball(projectile_parent)
+		arc.setup(global_position + Vector2(0, -10), previous, 0.0)
+
+		var closest: Node2D = null
+		var closest_distance: float = INF
+		for enemy in PerformanceOptimizer.get_active_enemies():
+			if enemy == null or not is_instance_valid(enemy) or hit_targets.has(enemy):
+				continue
+			var distance: float = previous.global_position.distance_to(enemy.global_position)
+			if distance <= 160.0 and distance < closest_distance:
+				closest = enemy
+				closest_distance = distance
+		previous = closest
+
+func _nearest_other_target(excluded: Array[Node2D], original: Node2D) -> Node2D:
+	var closest: Node2D = null
+	var closest_distance: float = INF
+	for enemy in PerformanceOptimizer.get_active_enemies():
+		if enemy == null or not is_instance_valid(enemy) or enemy == original or excluded.has(enemy):
+			continue
+		if global_position.distance_to(enemy.global_position) > range_px:
+			continue
+		var distance: float = global_position.distance_to(enemy.global_position)
+		if distance < closest_distance:
+			closest = enemy
+			closest_distance = distance
+	return closest
+
+func _strongest_adjacent_tower_damage() -> float:
+	var strongest: float = 0.0
+	for other in PerformanceOptimizer.get_active_towers():
+		if other == null or not is_instance_valid(other) or other == self:
+			continue
+		if global_position.distance_to(other.global_position) > 96.0:
+			continue
+		var other_data: Variant = other.get("tower_data")
+		if not other_data is Dictionary:
+			continue
+		var other_damage: float = float(other_data.get("damage", 0.0))
+		var other_buffs: Variant = other.get("buffs")
+		if other_buffs is Dictionary:
+			for buff in other_buffs.values():
+				other_damage *= float(buff.get("damage_mult", 1.0))
+		strongest = max(strongest, other_damage)
+	return strongest
 
 func apply_buff(buff_id: String, multiplier: float) -> void:
 	buffs[buff_id] = { "damage_mult": multiplier, "fire_rate_mult": 1.0 / max(multiplier, 0.05) }
@@ -274,6 +452,14 @@ func upgrade() -> void:
 		tower_data["damage"] = float(tower_data.get("damage", 0.0)) * float(up.get("damage_mult", 1.0))
 		tower_data["fire_interval"] = float(tower_data.get("fire_interval", 0.0)) * float(up.get("rate_mult", 1.0))
 		tower_data["range"] = float(tower_data.get("range", 0.0)) + float(up.get("range_add", 0.0))
+		if tower_data.has("stun_duration"):
+			tower_data["stun_duration"] = float(tower_data["stun_duration"]) * 1.25
+		if tower_data.has("slow_amount"):
+			tower_data["slow_amount"] = min(0.50, float(tower_data["slow_amount"]) + 0.05)
+		if tower_data.has("lure_duration"):
+			tower_data["lure_duration"] = float(tower_data["lure_duration"]) * 1.25
+		if tower_data.has("aura_damage_bonus"):
+			tower_data["aura_damage_bonus"] = float(tower_data["aura_damage_bonus"]) + 0.05
 	_apply_stats()
 	_refresh_visuals()
 

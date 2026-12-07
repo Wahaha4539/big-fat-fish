@@ -12,8 +12,13 @@ var enemy_data: Dictionary = {}
 var path_points: Array = []
 var slow_multiplier: float = 1.0
 var slow_duration: float = 0
+var burn_dps: float = 0.0
+var burn_duration: float = 0.0
+var revealed: bool = false
+var reveal_damage_bonus: float = 0.0
 var special_cooldown: float = 0
 var max_hp: float = 30
+var _death_processed: bool = false
 var sprite_texture: Texture2D = null
 var walk_sets: Dictionary = {}
 var walk_scales: Dictionary = {}
@@ -39,7 +44,12 @@ func setup(type: String):
     path_points = []
     slow_multiplier = 1.0
     slow_duration = 0.0
+    burn_dps = 0.0
+    burn_duration = 0.0
+    revealed = false
+    reveal_damage_bonus = 0.0
     special_cooldown = 0.0
+    _death_processed = false
     walk_t = 0.0
     walk_idx = 0
     _facing_dir = Vector2.RIGHT
@@ -105,16 +115,27 @@ func _process(delta):
     # Update special cooldown
     if special_cooldown > 0:
         special_cooldown -= delta
-    
-    # Move along path
+
+    # Apply damage over time for the remaining active burn duration.
+    if burn_duration > 0 and burn_dps > 0:
+        var burn_tick_duration: float = min(delta, burn_duration)
+        burn_duration -= delta
+        if take_damage(burn_dps * burn_tick_duration):
+            return
+        if burn_duration <= 0:
+            burn_dps = 0.0
+
+    # Move along path. Correct any lateral drift before calculating direction so
+    # enemies stay on the route center line instead of cutting across corners.
+    _snap_to_current_segment()
     if path_points.size() > path_index:
-        var target_point = path_points[path_index]
-        var direction = (target_point - position).normalized()
-        var movement = direction * speed * slow_multiplier * 64 * delta  # Convert to pixels
+        var target_point: Vector2 = path_points[path_index]
+        var direction: Vector2 = (target_point - position).normalized()
+        var movement: Vector2 = direction * speed * slow_multiplier * 64 * delta  # Convert to pixels
         _facing_dir = direction
-        
+
         position += movement
-        
+
         if position.distance_to(target_point) < 5:
             path_index += 1
             
@@ -149,15 +170,36 @@ func _process(delta):
     if special_cooldown <= 0:
         _use_special_ability()
 
+func _snap_to_current_segment() -> void:
+    var projected: Vector2 = _project_onto_segment(position, path_points, path_index)
+    if position.distance_to(projected) > 2.0:
+        position = projected
+
+func _project_onto_segment(point: Vector2, points: Array, index: int) -> Vector2:
+    if points.size() < 2:
+        return point
+    var segment_index: int = 0
+    if index > 0:
+        segment_index = min(index - 1, points.size() - 2)
+    var segment_start: Vector2 = points[segment_index]
+    var segment_end: Vector2 = points[segment_index + 1]
+    var segment: Vector2 = segment_end - segment_start
+    var length_squared: float = segment.length_squared()
+    if length_squared <= 0.0:
+        return segment_start
+    var progress: float = clamp((point - segment_start).dot(segment) / length_squared, 0.0, 1.0)
+    return segment_start + segment * progress
+
 func _use_special_ability():
     match enemy_data.get("special", ""):
         "mirror":
-            # Mirror mullet: create decoy
-            if randf() < 0.2:  # 20% chance per shot to be misidentified
+            # Mirror mullet: create decoy unless revealed by a lamp.
+            if not revealed and randf() < 0.2:  # 20% chance per shot to be misidentified
                 var decoy: Node2D = PerformanceOptimizer.acquire_enemy(get_parent())
                 decoy.setup(enemy_type)
-                decoy.position = position + Vector2(randf_range(-50, 50), randf_range(-50, 50))
                 decoy.path_points = path_points.duplicate()
+                decoy.path_index = path_index
+                decoy.position = _project_onto_segment(position, decoy.path_points, decoy.path_index)
                 decoy.current_hp = current_hp
                 
         "split":
@@ -183,24 +225,41 @@ func _use_special_ability():
     special_cooldown = randf_range(10, 15)  # Random cooldown
 
 func take_damage(damage: float):
-    current_hp -= damage
+    if _death_processed:
+        return true
+    current_hp -= damage * _incoming_damage_factor() * (1.0 + reveal_damage_bonus if revealed else 1.0)
     health_bar.value = current_hp
-    
+
     # Show health bar when damaged
     if not health_bar.visible:
         health_bar.visible = true
-    
+
     if current_hp <= 0:
         _die()
         return true
-    
+
     return false
 
+func _incoming_damage_factor() -> float:
+    if enemy_data.get("special", "") == "armored":
+        return 0.70
+    return 1.0
+
+func apply_burn(dps: float, duration: float) -> void:
+    burn_dps = max(burn_dps, dps)
+    burn_duration = duration
+
 func apply_slow(amount: float, duration: float):
-    slow_multiplier = 1.0 - amount
-    slow_duration = duration
+    var current_amount: float = 1.0 - slow_multiplier
+    if slow_duration > 0 and amount < current_amount:
+        return
+    slow_multiplier = clamp(1.0 - amount, 0.0, 1.0)
+    slow_duration = max(slow_duration, duration) if amount == current_amount else duration
 
 func _die():
+    if _death_processed:
+        return
+    _death_processed = true
     # Grant reward
     var reward = enemy_data.reward
     var chapter_mult = 1.0 + (Global.get_level_chapter(Global.current_level) - 1) * 0.2
@@ -214,8 +273,9 @@ func _die():
             mini.setup(enemy_type)
             mini.current_hp = 8
             mini.speed = speed * 1.2
-            mini.position = position + Vector2(randf_range(-20, 20), randf_range(-20, 20))
             mini.path_points = path_points.duplicate()
+            mini.path_index = path_index
+            mini.position = _project_onto_segment(position, mini.path_points, mini.path_index)
 
     _release_to_pool()
 
