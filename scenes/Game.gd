@@ -45,7 +45,11 @@ func _ready() -> void:
 	hud.tutorial_finished.connect(_on_tutorial_finished)
 
 	var chapter: int = Global.get_level_chapter(Global.current_level)
-	if CHAPTER_BACKGROUNDS.has(chapter):
+	var chapter_data: Dictionary = ChapterMapData.get_chapter(chapter)
+	var bg_path: String = str(chapter_data.get("background", ""))
+	if bg_path != "" and ResourceLoader.exists(bg_path):
+		$BackgroundLayer/Background.texture = load(bg_path)
+	elif CHAPTER_BACKGROUNDS.has(chapter):
 		$BackgroundLayer/Background.texture = CHAPTER_BACKGROUNDS[chapter]
 
 	var level_data: Dictionary = LevelGenerator.generate_level_data(Global.current_level)
@@ -53,12 +57,25 @@ func _ready() -> void:
 	Global.set_bowls(int(level_data["bowls"]))
 
 	map.generate_map(Global.current_level)
+	_place_pots(int(level_data["bowls"]))
 	if Global.current_level == 1 and not hud.is_tutorial_done():
 		_tutorial_pending_first_wave = true
 		hud.start_tutorial(true)
 	else:
 		_start_wave(1)
 	_play_music("gameplay")
+
+func _place_pots(bowls: int) -> void:
+	var pot_node: Node2D = $PotTarget
+	pot_node.position = map.get_pot_position()
+	if pot_node.has_method("setup"):
+		pot_node.setup(bowls)
+	for extra in map.get_extra_pots():
+		var extra_pot: Node2D = preload("res://scenes/PotTarget.tscn").instantiate()
+		add_child(extra_pot)
+		extra_pot.position = extra.get("pos", Vector2.ZERO)
+		if extra_pot.has_method("setup_linked"):
+			extra_pot.setup_linked(pot_node)
 
 func _on_tutorial_finished() -> void:
 	_tutorial_pending_first_wave = false
@@ -213,9 +230,14 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("next_wave"):
 		_on_next_wave_requested()
 
-func add_tower(tower_type: String, position: Vector2) -> bool:
+var tower_slots: Dictionary = {}
+
+func add_tower(tower_type: String, slot_id: String) -> bool:
 	var tower_data: Dictionary = GameData.get_tower_data(tower_type)
 	if tower_data.is_empty():
+		return false
+	var slot: Dictionary = map.get_slot_by_id(slot_id)
+	if slot.is_empty() or map.get_slot_owner(slot_id) != null:
 		return false
 	var cost: int = int(tower_data.get("cost", 0))
 	if Global.rice < cost:
@@ -226,7 +248,12 @@ func add_tower(tower_type: String, position: Vector2) -> bool:
 	Global.set_rice(Global.rice - cost)
 	var tower = preload("res://scenes/towers/BaseTower.tscn").instantiate()
 	tower_container.add_child(tower)
-	tower.setup(tower_type, position)
+	tower.setup(tower_type, slot.get("pos", Vector2.ZERO))
+	if not map.occupy_slot(slot_id, tower):
+		tower.queue_free()
+		Global.set_rice(Global.rice + cost)
+		return false
+	tower_slots[tower.get_instance_id()] = slot_id
 	towers.append(tower)
 	_sfx("tower_place")
 	hud.show_dialogue("%s 就位！" % str(tower_data.get("name", "Tower")))
@@ -235,6 +262,10 @@ func add_tower(tower_type: String, position: Vector2) -> bool:
 func sell_tower(tower: Node2D) -> void:
 	var refund: int = int(tower.get_cost() * 0.7)
 	Global.set_rice(Global.rice + refund)
+	var sold_slot: String = str(tower_slots.get(tower.get_instance_id(), ""))
+	if sold_slot != "":
+		map.release_slot(sold_slot)
+		tower_slots.erase(tower.get_instance_id())
 	towers.erase(tower)
 	tower.queue_free()
 	_sfx("tower_sell")

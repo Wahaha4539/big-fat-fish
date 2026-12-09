@@ -676,3 +676,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if selected_ability != "":
 		_execute_ability(selected_ability, pos)
+		return
+	var map := get_parent().get_node_or_null("Map")
+	if map != null and not map.get_slot_at(pos).is_empty():
+		show_message("先选一座塔，再点槽位放下")

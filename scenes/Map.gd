@@ -1,7 +1,7 @@
 extends Node2D
 
 const PATH_WIDTH: float = 150.0
-const SLOT_RADIUS: float = 52.0
+const SLOT_RADIUS: float = 64.0
 const PAD_ALPHA: float = 0.42
 const PAD_PATHS := {
 	"sand": "res://assets/art/unified/shared/pads/pad_sand.png",
@@ -66,6 +66,12 @@ func get_extra_pots() -> Array:
 func get_slots() -> Array:
 	return slots
 
+func get_slot_by_id(slot_id: String) -> Dictionary:
+	for slot in slots:
+		if str(slot.get("id", "")) == slot_id:
+			return slot
+	return {}
+
 func get_path_width() -> float:
 	return PATH_WIDTH
 
@@ -123,6 +129,9 @@ func _distance_to_segment(point: Vector2, a: Vector2, b: Vector2) -> float:
 	return point.distance_to(a + segment * t)
 
 func _draw() -> void:
+	# The road itself is painted into the unified chapter background; the
+	# lane data was measured from that painting, so enemies walk on it.
+	# Map only draws the slot pads (and debug lanes when enabled).
 	for slot in slots:
 		var id := str(slot.get("id", ""))
 		if slot_state.get(id) != null:
