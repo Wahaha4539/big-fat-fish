@@ -28,13 +28,27 @@ var _anim_t: float = 0.0
 var _idle_frames: Array[Texture2D] = []
 var _idle_t: float = 0.0
 var _idle_idx: int = -1
-var _frames_by_view: Dictionary = {}
+var _attack_frames: Array[Texture2D] = []
+var _attack_active: bool = false
+var _attack_strike_done: bool = false
+var _attack_target: Node2D = null
+var _attack_frame_t: float = 0.0
 var _idle_by_view: Dictionary = {}
 var _view: String = "front"
 var _face_left: bool = false
 var _buff_fire_mult: float = 1.0
 var _passive_tick_cooldown: float = 0.0
 var _lure_cooldown: float = 0.0
+var max_hp: float = 100.0
+var current_hp: float = 100.0
+var disabled_remaining: float = 0.0
+var is_disabled: bool = false
+var confusion_timer: float = 0.0
+var helpers_away_timer: float = 0.0
+var original_cost: int = 0
+var projectile_spawn_local: Vector2 = Vector2(0, -48)
+var repaired_this_wave: bool = false  # 每波修理限制
+@onready var badge_texture: TextureRect = $BadgeTexture
 
 static var _frame_cache: Dictionary = {}
 
@@ -50,18 +64,53 @@ func _ready() -> void:
 	PerformanceOptimizer.register_tower(self)
 	if tower_data.is_empty():
 		tower_data = GameData.get_tower_data(tower_type).duplicate(true)
+	_original_setup_hp()
 	_apply_stats()
 	_refresh_visuals()
 
 func _exit_tree() -> void:
-	if Engine.is_editor_hint():
-		return
+	# 如果是冰箱，减少全局冰箱计数
+	if tower_type == "leftover_fridge":
+		Global.update_fridge_count(Global.fridge_count - 1)
+	
 	PerformanceOptimizer.unregister_tower(self)
+
+# 获取修理信息
+func get_repair_info() -> Dictionary:
+	var repair_cost = GameBalance.get_repair_cost(original_cost)
+	var leftover_available = Global.get_leftover_available()
+	var leftover_used = min(repair_cost, leftover_available)
+	var rice_needed = repair_cost - leftover_used
+	
+	return {
+		"can_repair": is_disabled and not repaired_this_wave,
+		"cost": repair_cost,
+		"leftover_used": leftover_used,
+		"rice_needed": rice_needed,
+		"wait_time": 8.0 if is_disabled else 0.0,
+		"has_leftover": leftover_available > 0
+	}
+
+# 当塔被禁用时调用
+func disable() -> void:
+	if current_hp <= 0:
+		return
+	is_disabled = true
+	disabled_remaining = 8.0
+	_refresh_body()
+	if Global.has_signal("tower_disabled"):
+		Global.emit_signal("tower_disabled", tower_type)
 
 func setup(type: String, pos: Vector2) -> void:
 	tower_type = type
 	position = pos
+	
+	# 如果是冰箱，更新全局冰箱计数
+	if tower_type == "leftover_fridge":
+		Global.update_fridge_count(Global.fridge_count + 1)
+	
 	tower_data = GameData.get_tower_data(tower_type).duplicate(true)
+	_original_setup_hp()
 	_bob_phase = _phase_for(tower_type, pos)
 	_apply_stats()
 	if is_inside_tree():
@@ -70,6 +119,70 @@ func setup(type: String, pos: Vector2) -> void:
 func _phase_for(type: String, pos: Vector2) -> float:
 	var seed_value: int = abs(type.hash()) + int(pos.x) * 7 + int(pos.y) * 13
 	return float(seed_value % 628) / 100.0
+
+func _original_setup_hp() -> void:
+	original_cost = int(tower_data.get("cost", 0))
+	if original_cost <= 50:
+		max_hp = 60.0
+	elif original_cost <= 100:
+		max_hp = 100.0
+	else:
+		max_hp = 150.0
+	current_hp = max_hp
+	disabled_remaining = 0.0
+	is_disabled = false
+
+func take_damage(amount: float) -> void:
+	if is_disabled:
+		return
+	current_hp = max(0.0, current_hp - max(amount, 0.0))
+	_tint = Color(1.0, 0.65, 0.65)
+	if current_hp <= 0.0:
+		_disable_tower()
+	else:
+		_refresh_body()
+
+func _disable_tower() -> void:
+	is_disabled = true
+	disabled_remaining = 8.0
+	current_target = null
+	_attack_active = false
+	if body != null:
+		body.modulate = Color(0.42, 0.42, 0.42, 1.0)
+
+func repair_immediately() -> bool:
+	if not is_disabled or repaired_this_wave:
+		return false
+	
+	var repair_cost = GameBalance.get_repair_cost(original_cost)
+	
+	# 优先使用剩饭支付
+	var leftover_available = Global.get_leftover_available()
+	var leftover_used = min(repair_cost, leftover_available)
+	var rice_needed = repair_cost - leftover_used
+	
+	if rice_needed > 0 and Global.rice < rice_needed:
+		return false
+	
+	# 支付
+	if leftover_used > 0:
+		Global.spend_leftover(leftover_used)
+	if rice_needed > 0:
+		Global.set_rice(Global.rice - rice_needed)
+	
+	# 修理完成
+	current_hp = max_hp
+	disabled_remaining = 0.0
+	is_disabled = false
+	repaired_this_wave = true
+	_refresh_body()
+	
+	# 发送修理统计信号
+	if Global.has_signal("tower_repaired"):
+		Global.emit_signal("tower_repaired", original_cost, leftover_used, rice_needed)
+	
+	return true
+
 
 func _apply_stats() -> void:
 	if tower_data.is_empty():
@@ -107,6 +220,20 @@ func _process(delta: float) -> void:
 	if Global.game_paused:
 		return
 
+	if is_disabled:
+		disabled_remaining = max(0.0, disabled_remaining - delta)
+		if disabled_remaining <= 0.0:
+			is_disabled = false
+			current_hp = max_hp * 0.5
+			_refresh_body()
+		else:
+			return
+
+	if confusion_timer > 0.0:
+		confusion_timer = max(0.0, confusion_timer - delta)
+	if helpers_away_timer > 0.0:
+		helpers_away_timer = max(0.0, helpers_away_timer - delta)
+	_tick_buff_ttls(delta)
 	_bob_time += delta
 	_update_body_motion(delta)
 	_validate_current_target()
@@ -200,19 +327,9 @@ func _validate_current_target() -> void:
 		_clear_target_and_reset_attack()
 
 func _update_facing(d: Vector2) -> void:
-	var want: String = "front"
-	if d.y < -absf(d.x) * 0.8:
-		want = "back"
-	elif absf(d.x) > absf(d.y):
-		want = "side"
-	if want == "side":
-		var left: bool = d.x < 0.0
-		if left != _face_left:
-			_face_left = left
-			if body != null and _view == "side":
-				body.flip_h = left
-	if want != _view and _frames_by_view.has(want):
-		_apply_view(want)
+	_face_left = d.x < 0.0
+	if body != null:
+		body.flip_h = _face_left
 
 func _update_body_motion(delta: float) -> void:
 	if body == null:
@@ -238,6 +355,16 @@ func _update_body_motion(delta: float) -> void:
 		badge.position.y = 11.0 + bob * 0.25
 
 func _find_target() -> Node2D:
+	if confusion_timer > 0.0:
+		var candidates: Array = []
+		for enemy in PerformanceOptimizer.get_active_enemies():
+			if enemy == null or not is_instance_valid(enemy):
+				continue
+			if global_position.distance_to(enemy.global_position) <= range_px:
+				candidates.append(enemy)
+		if candidates.is_empty():
+			return null
+		return candidates[randi() % candidates.size()]
 	var closest: Node2D = null
 	var closest_dist: float = INF
 	for enemy in PerformanceOptimizer.get_active_enemies():
@@ -250,27 +377,31 @@ func _find_target() -> Node2D:
 	return closest
 
 func _start_attack_anim() -> void:
-	if _job_frames.size() >= 4:
-		_anim_idx = 1
-		_anim_t = 0.0
-		body.texture = _job_frames[1]
+	if _attack_frames.is_empty() or _attack_active:
+		return
+	_attack_active = true
+	_attack_strike_done = false
+	_attack_frame_t = 0.0
+	_anim_idx = 0
+	body.texture = _attack_frames[0]
 
 func _update_attack_anim(delta: float) -> void:
-	if _anim_idx > 0:
-		if _job_frames.size() < 4:
-			_anim_idx = 0
-			return
-		_anim_t += delta
-		var last: int = _job_frames.size() - 1
-		var step_time: float = 0.12 if _job_frames.size() <= 4 else 0.08
-		var step: int = int(_anim_t / step_time)
-		if step >= last:
-			_anim_idx = 0
-			body.texture = _job_frames[0]
-		else:
-			body.texture = _job_frames[1 + step]
+	if _attack_active:
+		_attack_frame_t += delta
+		if _attack_frame_t >= 1.0 / 7.0:
+			_attack_frame_t = 0.0
+			_anim_idx += 1
+			if _anim_idx < _attack_frames.size():
+				body.texture = _attack_frames[_anim_idx]
+			if _anim_idx == 3 and not _attack_strike_done:
+				_attack_strike_done = true
+				_resolve_tower_attack()
+			if _anim_idx >= _attack_frames.size():
+				_attack_active = false
+				_anim_idx = 0
+				if not _job_frames.is_empty():
+					body.texture = _job_frames[0]
 		return
-	# Not attacking: play the idle loop if this job has one.
 	_update_idle(delta)
 
 func _update_idle(delta: float) -> void:
@@ -286,14 +417,20 @@ func _update_idle(delta: float) -> void:
 		body.texture = _idle_frames[idx]
 
 func _fire_at_target(target_node: Node2D) -> void:
-	if not _is_target_valid(target_node):
-		if target_node == current_target:
-			_clear_target_and_reset_attack()
+	if _attack_active or not _is_target_valid(target_node):
 		return
-
 	attack_cooldown = _fire_interval_scaled()
 	_hop = 1.0
+	_attack_target = target_node
 	_start_attack_anim()
+	if _attack_frames.is_empty():
+		_resolve_tower_attack()
+
+func _resolve_tower_attack() -> void:
+	var target_node: Node2D = _attack_target
+	if not _is_target_valid(target_node):
+		_attack_target = null
+		return
 	var damage_mult: float = _damage_multiplier()
 	var damage: float = float(tower_data.get("damage", 0.0)) * damage_mult
 	var projectile_parent: Node = _projectile_parent()
@@ -313,6 +450,7 @@ func _fire_at_target(target_node: Node2D) -> void:
 			if duration > 0.0 and target_node.has_method("apply_burn"):
 				target_node.apply_burn(damage / duration, duration)
 			_spawn_rice_ball(target_node, 0.0)
+			_play_unified_fx("fx_steam.png", global_position + Vector2(0, -48), 0.6)
 			_play_tower_fire_sound()
 		"pufferfish_mine":
 			var mine: Node2D = _spawn_rice_ball(target_node, damage)
@@ -321,11 +459,12 @@ func _fire_at_target(target_node: Node2D) -> void:
 			_play_tower_fire_sound()
 		"jellyfish_coil":
 			_fire_chain(target_node, damage, projectile_parent)
+			_play_unified_fx("fx_arc.png", target_node.global_position, 0.6)
 			_play_tower_fire_sound()
 		"outsource_fish_office":
 			_spawn_rice_ball(target_node, damage)
 			var selected: Array[Node2D] = []
-			var helper_count: int = int(tower_data.get("helper_count", 0))
+			var helper_count: int = int(tower_data.get("helper_count", 0)) if helpers_away_timer <= 0.0 else 0
 			for i in range(helper_count):
 				var helper_target: Node2D = _nearest_other_target(selected, target_node)
 				if helper_target == null:
@@ -333,6 +472,12 @@ func _fire_at_target(target_node: Node2D) -> void:
 				_spawn_rice_ball(helper_target, damage * 0.5)
 				if helper_target != target_node:
 					selected.append(helper_target)
+			_play_tower_fire_sound()
+		"anglerfish_lamp":
+			_play_unified_fx("projectile_light_beam.png", global_position + Vector2(0, -48), 0.5)
+			_play_tower_fire_sound()
+		"leftover_fridge":
+			_play_unified_fx("fx_frost.png", target_node.global_position, 0.75)
 			_play_tower_fire_sound()
 		"distillation_tower":
 			_spawn_rice_ball(target_node, damage)
@@ -351,6 +496,18 @@ func _damage_multiplier() -> float:
 		damage_mult *= float(buff.get("damage_mult", 1.0))
 	return damage_mult
 
+func _play_unified_fx(texture_name: String, at: Vector2, scale_value: float = 1.0, duration: float = 0.35) -> void:
+	var fx := Sprite2D.new()
+	var path := "res://assets/art/unified/shared/fx/" + texture_name
+	if not ResourceLoader.exists(path):
+		return
+	fx.texture = load(path)
+	fx.global_position = at
+	fx.scale = Vector2(scale_value, scale_value)
+	_projectile_parent().add_child(fx)
+	var tween := fx.create_tween()
+	tween.tween_property(fx, "modulate:a", 0.0, duration)
+	tween.tween_callback(fx.queue_free)
 func _projectile_parent() -> Node:
 	var projectile_parent: Node = get_tree().current_scene.get_node_or_null("ProjectilesContainer")
 	if projectile_parent == null:
@@ -359,8 +516,27 @@ func _projectile_parent() -> Node:
 
 func _spawn_rice_ball(target_node: Node2D, amount: float) -> Node2D:
 	var projectile: Node2D = PerformanceOptimizer.acquire_rice_ball(_projectile_parent())
-	projectile.setup(global_position + Vector2(0, -10), target_node, amount)
+	var spawn_offset := projectile_spawn_local
+	if _face_left:
+		spawn_offset.x = -spawn_offset.x
+	projectile.setup(global_position + spawn_offset, target_node, amount)
 	return projectile
+
+func _load_spawn_point(asset: Dictionary) -> void:
+	projectile_spawn_local = Vector2(0, -48)
+	var attack_path := "res://assets/art/unified/" + str(asset.get("attack", ""))
+	var json_path := attack_path.replace("anim.tres", "anim.json")
+	if not FileAccess.file_exists(json_path):
+		return
+	var file := FileAccess.open(json_path, FileAccess.READ)
+	if file == null:
+		return
+	var parsed = JSON.parse_string(file.get_as_text())
+	if parsed is Dictionary and parsed.get("spawn_px") is Array and parsed.spawn_px.size() >= 2:
+		var cell: Array = parsed.get("cell", [460, 560])
+		var spawn: Array = parsed.spawn_px
+		var anchor: Array = parsed.get("anchor_px", [cell[0] / 2, cell[1]])
+		projectile_spawn_local = Vector2(float(spawn[0]) - float(anchor[0]), float(spawn[1]) - float(anchor[1])) * _body_scale
 
 func _fire_chain(first_target: Node2D, amount: float, projectile_parent: Node) -> void:
 	var hit_targets: Array[Node2D] = []
@@ -404,7 +580,7 @@ func _strongest_adjacent_tower_damage() -> float:
 	for other in PerformanceOptimizer.get_active_towers():
 		if other == null or not is_instance_valid(other) or other == self:
 			continue
-		if global_position.distance_to(other.global_position) > 96.0:
+		if global_position.distance_to(other.global_position) > 280.0:
 			continue
 		var other_data: Variant = other.get("tower_data")
 		if not other_data is Dictionary:
@@ -416,6 +592,31 @@ func _strongest_adjacent_tower_damage() -> float:
 				other_damage *= float(buff.get("damage_mult", 1.0))
 		strongest = max(strongest, other_damage)
 	return strongest
+
+func _tick_buff_ttls(delta: float) -> void:
+	if buffs.is_empty():
+		return
+	var expired: Array = []
+	for buff_id in buffs.keys():
+		var buff: Dictionary = buffs[buff_id]
+		if buff.has("ttl"):
+			buff["ttl"] = float(buff["ttl"]) - delta
+			if float(buff["ttl"]) <= 0.0:
+				expired.append(buff_id)
+	if not expired.is_empty():
+		for buff_id in expired:
+			buffs.erase(buff_id)
+		_apply_stats()
+
+func apply_aura(buff_id: String, fire_rate_mult: float, duration: float) -> void:
+	buffs[buff_id] = { "damage_mult": 1.0, "fire_rate_mult": fire_rate_mult, "ttl": duration }
+	_apply_stats()
+
+func apply_confusion(duration: float) -> void:
+	confusion_timer = max(confusion_timer, duration)
+
+func apply_helpers_away(duration: float) -> void:
+	helpers_away_timer = max(helpers_away_timer, duration)
 
 func apply_buff(buff_id: String, multiplier: float) -> void:
 	buffs[buff_id] = { "damage_mult": multiplier, "fire_rate_mult": 1.0 / max(multiplier, 0.05) }
@@ -469,6 +670,11 @@ func choose_branch(branch_choice: String) -> void:
 		return
 	branch = branch_choice
 	var branch_data: Dictionary = branches[branch_choice]
+	if badge_texture != null:
+		var badge_path := "res://assets/art/unified/shared/ui/badges/badge_%s_%s.png" % [tower_type, branch_choice]
+		badge_texture.texture = load(badge_path) if ResourceLoader.exists(badge_path) else null
+		badge_texture.visible = ResourceLoader.exists(badge_path)
+
 	var modifiers: Dictionary = branch_data.get("modifiers", {})
 	for key in modifiers.keys():
 		tower_data[key] = modifiers[key]
@@ -491,96 +697,39 @@ func _refresh_visuals() -> void:
 			badge.add_theme_color_override("font_color", Color(0.06, 0.1, 0.16, 1))
 	queue_redraw()
 
-func _load_view_frames(view: String, idle: bool) -> Array[Texture2D]:
-	var cache_key: String = "%s:%s:%s" % [tower_type, view, idle]
-	if _frame_cache.has(cache_key):
-		return _frame_cache[cache_key]
-	var out: Array[Texture2D] = []
-	var suffix: String = "" if view == "front" else "_" + view
-	if idle:
-		for i in range(8):
-			var p: String = "res://assets/art/sprites/jobs/" + tower_type + "_idle" + suffix + "/frame_" + str(i) + ".png"
-			if ResourceLoader.exists(p):
-				out.append(load(p) as Texture2D)
-	else:
-		# Prefer the 8-frame video-extracted set (one complete action cycle) when present.
-		for i in range(8):
-			var p2: String = "res://assets/art/sprites/jobs/" + tower_type + "_video" + suffix + "/frame_" + str(i) + ".png"
-			if ResourceLoader.exists(p2):
-				out.append(load(p2) as Texture2D)
-		if out.size() < 8 and view == "front":
-			out.clear()
-			for i in range(4):
-				var p3: String = "res://assets/art/sprites/jobs/" + tower_type + "/f" + str(i) + ".png"
-				if ResourceLoader.exists(p3):
-					out.append(load(p3) as Texture2D)
-	_frame_cache[cache_key] = out
-	return out
-
-func _apply_view(view: String) -> void:
-	if not _frames_by_view.has(view):
-		view = "front"
-	_view = view
-	_job_frames = _frames_by_view.get(view, [])
-	_idle_frames = _idle_by_view.get(view, [])
-	_anim_idx = 0
-	_anim_t = 0.0
-	_idle_idx = -1
-	if body == null or _job_frames.size() < 1:
-		return
-	var tex: Texture2D = _job_frames[0]
-	body.texture = tex
-	var fh: float = float(tex.get_height())
-	if fh > 0.0:
-		_body_scale = CHIBI_TARGET_HEIGHT / fh
-		_body_height = float(tex.get_height()) * _body_scale
-		_body_base_y = 32.0 - _body_height * 0.5
-		body.scale = Vector2(_body_scale, _body_scale)
-	body.flip_h = (_view == "side" and _face_left)
-
 func _refresh_body() -> void:
 	if body == null:
 		return
-
-	_frames_by_view.clear()
-	_idle_by_view.clear()
-	for view in ["front", "side", "back"]:
-		var af: Array[Texture2D] = _load_view_frames(view, false)
-		if af.size() >= 4:
-			_frames_by_view[view] = af
-		var idf: Array[Texture2D] = _load_view_frames(view, true)
-		if idf.size() >= 2:
-			_idle_by_view[view] = idf
-	if _frames_by_view.has("front"):
-		_apply_view(_view)
-		body.visible = true
-		body.modulate = Color(1, 1, 1)
-		return
-
-	_job_frames = []
-	_idle_frames = []
-	if chibi_texture != null:
-		body.texture = chibi_texture
-	var tex: Texture2D = body.texture
-	if tex == null:
-		body.visible = false
-		_body_height = 56.0
-		_body_base_y = 4.0
-		return
-
-	var w: float = float(tex.get_width())
-	var h: float = float(tex.get_height())
-	if w <= 0.0:
+	var asset: Dictionary = GameData.get_unified_tower_asset(tower_type)
+	_load_spawn_point(asset)
+	if badge_texture != null:
+		badge_texture.visible = false
+	var static_path := "res://assets/art/unified/" + str(asset.get("static", ""))
+	var attack_path := "res://assets/art/unified/" + str(asset.get("attack", ""))
+	_job_frames.clear()
+	_attack_frames.clear()
+	if ResourceLoader.exists(static_path):
+		_job_frames.append(load(static_path) as Texture2D)
+	if ResourceLoader.exists(attack_path):
+		var sf := load(attack_path) as SpriteFrames
+		if sf != null and sf.has_animation("default"):
+			for i in range(sf.get_frame_count("default")):
+				_attack_frames.append(sf.get_frame_texture("default", i))
+	if _job_frames.is_empty() and chibi_texture != null:
+		_job_frames.append(chibi_texture)
+	if _job_frames.is_empty():
 		body.visible = false
 		return
-
-	_body_scale = CHIBI_TARGET_WIDTH / w
-	_body_height = h * _body_scale
+	var tex: Texture2D = _job_frames[0]
+	body.texture = tex
+	_body_scale = CHIBI_TARGET_HEIGHT / max(float(tex.get_height()), 1.0)
+	_body_height = float(tex.get_height()) * _body_scale
 	_body_base_y = 32.0 - _body_height * 0.5
-	body.visible = true
 	body.position = Vector2(0.0, _body_base_y)
 	body.scale = Vector2(_body_scale, _body_scale)
-	body.modulate = _tint.lerp(Color(1, 1, 1), 0.45)
+	body.visible = true
+	body.modulate = Color.WHITE
+	body.flip_h = _face_left
 
 func _branch_color() -> Color:
 	if branch == "a":

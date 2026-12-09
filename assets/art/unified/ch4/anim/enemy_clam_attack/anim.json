@@ -1,0 +1,27 @@
+{
+ "set": "enemy_clam_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  587,
+  712
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  293,
+  712
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  293,
+  285
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

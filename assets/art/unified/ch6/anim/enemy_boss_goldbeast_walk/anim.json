@@ -1,0 +1,24 @@
+{
+ "set": "enemy_boss_goldbeast_walk",
+ "chapter": "anim",
+ "kind": "walk",
+ "frames": 6,
+ "cell": [
+  512,
+  660
+ ],
+ "fps": 8,
+ "loop": true,
+ "strike_frame": null,
+ "anchor_px": [
+  256,
+  660
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": null,
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

@@ -9,7 +9,7 @@ const TUTORIAL_STEPS: Array[Dictionary] = [
 	{"title": "守住饭锅！", "body": "敌人会沿着这条路来抢饭锅，守住它！", "target": "road", "finger": "up"},
 	{"title": "米和碗", "body": "这是米和碗：米用来建塔，碗没了就输了。", "target": "resources", "finger": "up"},
 	{"title": "选一座塔", "body": "点一下「饭团投手」，先选一座塔。", "target": "rice_button", "finger": "down"},
-	{"title": "把塔放下", "body": "再点这块亮起来的格子，把塔放下。", "target": "tile", "finger": "down"},
+	{"title": "把塔放下", "body": "再点这块亮起来的槽位，把塔放下。", "target": "slot", "finger": "down"},
 	{"title": "开波！", "body": "点「下一波」，让第一波敌人出发！", "target": "next_wave", "finger": "up"},
 	{"title": "技能救场", "body": "技能在这里：点一个技能，再点目标就能放。", "target": "abilities", "finger": "down"},
 	{"title": "准备开饭", "body": "守住 8 波就赢啦，祝开饭顺利！", "target": "none", "finger": "none"}
@@ -39,6 +39,20 @@ const ABILITY_BUTTON_NAMES := {
 	"big_bite": "BigBiteButton",
 	"deep_sea_think": "DeepThinkButton",
 	"im_going_to_eat": "ImGoingToEatButton"
+}
+
+const UNIFIED_ABILITY_ICONS := {
+	"basin_bonk": "res://assets/art/unified/shared/ui/icons/skill_gong.png",
+	"big_bite": "res://assets/art/unified/shared/ui/icons/skill_bite.png",
+	"deep_sea_think": "res://assets/art/unified/shared/ui/icons/skill_think.png",
+	"im_going_to_eat": "res://assets/art/unified/shared/ui/icons/skill_eat.png"
+}
+const UNIFIED_TOWER_ICONS := {
+	"rice_ball_launcher": "tower_pitcher.png", "iron_basin_gong": "tower_gong.png",
+	"rice_cooker_turret": "tower_cooker.png", "pufferfish_mine": "tower_mine.png",
+	"jellyfish_coil": "tower_jellyfish.png", "leftover_fridge": "tower_fridge.png",
+	"outsource_fish_office": "tower_office.png", "anglerfish_lamp": "tower_lamp.png",
+	"bait_rice_bowl": "tower_bait.png", "distillation_tower": "tower_chef.png"
 }
 
 const TOWER_ICONS := {
@@ -139,7 +153,7 @@ func _ready() -> void:
 			_tower_data_cache[tower_id] = data
 			tower_available[tower_id] = not data.is_empty()
 			button.pressed.connect(_on_tower_pressed.bind(tower_id))
-			_configure_big_button(button)
+			_apply_tower_button_icon(button, tower_id)
 			_apply_tower_button_text(tower_id, button, data)
 
 	for ability_id in ABILITY_BUTTON_NAMES.keys():
@@ -149,6 +163,7 @@ func _ready() -> void:
 			ability_buttons[ability_id] = button
 			_ability_data_cache[ability_id] = GameData.get_ability_data(ability_id)
 			_configure_big_button(button)
+			_apply_ability_button_icon(button, ability_id)
 			ability_base_text[ability_id] = button.text
 			ability_cooldowns[ability_id] = 0.0
 			button.pressed.connect(_on_ability_pressed.bind(ability_id))
@@ -206,6 +221,18 @@ func _tower_style(fill: Color, border: Color, border_width: int, shadow_size: in
 	style.content_margin_right = 8.0
 	style.content_margin_bottom = 6.0
 	return style
+
+func _apply_tower_button_icon(button: Button, tower_id: String) -> void:
+	var path := "res://assets/art/unified/ch1/towers/" + str(UNIFIED_TOWER_ICONS.get(tower_id, ""))
+	if ResourceLoader.exists(path):
+		button.icon = load(path)
+		button.expand_icon = true
+
+func _apply_ability_button_icon(button: Button, ability_id: String) -> void:
+	var path: String = str(UNIFIED_ABILITY_ICONS.get(ability_id, ""))
+	if ResourceLoader.exists(path):
+		button.icon = load(path)
+		button.expand_icon = true
 
 func _apply_tower_button_text(tower_id: String, button: Button, data: Dictionary) -> void:
 	if data.is_empty():
@@ -320,7 +347,20 @@ func update_wave_info(wave: int, completed: bool) -> void:
 
 func update_leftovers_display() -> void:
 	var total: int = Global.get_total_leftovers()
-	leftovers_label.text = str(total)
+	var capacity: int = Global.storage_capacity
+	var fridge_count: int = Global.fridge_count
+	
+	if fridge_count > 0 and capacity > 0:
+		# 显示：剩饭/容量 (冰箱数)
+		leftovers_label.text = "剩饭: %d/%d (%d冰箱)" % [total, capacity, fridge_count]
+		
+		# 显示过期信息
+		var expiry_wave = Global.get_earliest_expiry_wave() if Global.has_method("get_earliest_expiry_wave") else 0
+		if expiry_wave > 0:
+			leftovers_label.text += "\n过期: %d波后" % expiry_wave
+	else:
+		leftovers_label.text = "剩饭: %d" % total
+	
 	leftovers_label.modulate = Color(0.72, 1, 0.76, 1) if total > 0 else Color(1, 1, 1, 1)
 
 func show_dialogue(text: String) -> void:
@@ -421,7 +461,7 @@ func _tutorial_target_rect(target: String) -> Rect2:
 			return _design_rect(get_node("AbilitiesPanel") as Control)
 		"road":
 			return _tutorial_road_rect()
-		"tile":
+		"slot":
 			return _tutorial_tile_rect
 		"none":
 			return Rect2()
@@ -436,7 +476,7 @@ func _tutorial_road_rect() -> Rect2:
 	var has_point: bool = false
 	for lane in map_paths:
 		for tile in lane:
-			var point: Vector2 = Vector2(tile.x * 64.0 + 32.0, tile.y * 64.0 + 32.0)
+			var point: Vector2 = tile
 			if not has_point:
 				bounds = Rect2(point, Vector2.ZERO)
 				has_point = true
@@ -449,31 +489,17 @@ func _tutorial_road_rect() -> Rect2:
 
 func _find_tutorial_tile_rect() -> Rect2:
 	var map: Node = get_parent().get_node_or_null("Map")
-	var buildable: Array = map.get("buildable_tiles") if map != null else []
-	var map_paths: Array = map.get_paths() if map != null and map.has_method("get_paths") else []
-	if buildable.is_empty():
+	var slots: Array = map.get_slots() if map != null and map.has_method("get_slots") else []
+	if slots.is_empty():
 		return Rect2(832, 444, 256, 192)
-	var reference: Vector2 = Vector2.ZERO
-	if not map_paths.is_empty() and not map_paths[0].is_empty():
-		var point_index: int = 1 if map_paths[0].size() > 1 else 0
-		var tile: Vector2 = map_paths[0][point_index]
-		reference = tile * 64.0 + Vector2(32.0, 32.0)
-	var nearest: Vector2i = buildable[0]
-	var nearest_distance: float = INF
-	for candidate in buildable:
-		var center: Vector2 = Vector2(candidate.x * 64.0 + 32.0, candidate.y * 64.0 + 32.0)
-		var distance: float = center.distance_squared_to(reference)
-		if distance < nearest_distance:
-			nearest = candidate
-			nearest_distance = distance
-	return Rect2(nearest.x * 64.0, nearest.y * 64.0, 64.0, 64.0)
+	var slot_pos: Vector2 = slots[0].get("pos", Vector2(960, 540))
+	return Rect2(slot_pos - Vector2(64, 64), Vector2(128, 128))
 
 func _cooker_point() -> Vector2:
 	var map: Node = get_parent().get_node_or_null("Map")
 	var map_paths: Array = map.get_paths() if map != null and map.has_method("get_paths") else []
 	if not map_paths.is_empty() and not map_paths[0].is_empty():
-		var tile: Vector2 = map_paths[0][map_paths[0].size() - 1]
-		return tile * 64.0 + Vector2(32.0, 32.0)
+		return map.get_pot_position()
 	return Vector2(1824, 700)
 
 func _set_tutorial_masks(rect: Rect2) -> void:
@@ -546,7 +572,7 @@ func _on_tower_pressed(tower_id: String) -> void:
 	pending_tower = tower_id
 	if _tutorial_active and _tutorial_step == 2:
 		_tutorial_advance()
-	show_message("放置 %s —— 点一块可建造的地砖" % GameData.get_tower_short_name(tower_id))
+	show_message("放置 %s —— 点一个固定槽位" % GameData.get_tower_short_name(tower_id))
 
 func _on_ability_pressed(ability_id: String) -> void:
 	var data: Dictionary = _ability_data_cache.get(ability_id, {})
@@ -599,18 +625,16 @@ func _execute_ability(ability_id: String, world_position: Vector2) -> void:
 	selected_ability = ""
 
 func _try_place_tower(world_position: Vector2) -> void:
-	var tile := Vector2i(int(floor(world_position.x / TILE_SIZE)), int(floor(world_position.y / TILE_SIZE)))
 	var map := get_parent().get_node_or_null("Map")
-	if map != null and map.has_method("is_buildable") and not map.is_buildable(tile):
-		show_message("那儿不能建")
+	var slot: Dictionary = map.get_slot_at(world_position) if map != null else {}
+	if slot.is_empty():
+		show_message("请点击空的固定槽位")
 		_sfx("error")
 		show_dialogue(str(PLACE_FAIL_BARKS[randi() % PLACE_FAIL_BARKS.size()]))
 		return
-
-	var snapped := Vector2(tile.x * TILE_SIZE + TILE_SIZE * 0.5, tile.y * TILE_SIZE + TILE_SIZE * 0.5)
 	var placed: bool = false
 	if get_parent().has_method("add_tower"):
-		placed = get_parent().add_tower(pending_tower, snapped)
+		placed = get_parent().add_tower(pending_tower, str(slot.get("id", "")))
 	if placed:
 		pending_tower = ""
 		show_dialogue(_hire_bark())
@@ -648,8 +672,6 @@ func _input(event: InputEvent) -> void:
 
 	var pos: Vector2 = get_global_mouse_position()
 	if pending_tower != "":
-		if pos.y < PLAYFIELD_TOP or pos.y > PLAYFIELD_BOTTOM:
-			return
 		_try_place_tower(pos)
 		return
 	if selected_ability != "":

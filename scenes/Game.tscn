@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/HUD.tscn" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/PauseMenu.tscn" id="5_pause"]
 [ext_resource type="Texture2D" path="res://assets/art/game_bg.png" id="6_bg"]
+[ext_resource type="PackedScene" path="res://scenes/PotTarget.tscn" id="7_pot"]
 
 [node name="Game" type="Node2D"]
 script = ExtResource("1_game")
@@ -42,6 +43,8 @@ autostart = false
 [node name="TowerContainer" type="Node2D" parent="."]
 
 [node name="ProjectilesContainer" type="Node2D" parent="."]
+
+[node name="PotTarget" parent="." instance=ExtResource("7_pot")]
 
 [node name="HUD" parent="." instance=ExtResource("4_hud")]
 

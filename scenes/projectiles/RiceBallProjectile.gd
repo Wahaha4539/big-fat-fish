@@ -7,6 +7,9 @@ var burst_radius_px: float = 0.0
 func setup(start_pos: Vector2, target_node: Node2D, dmg: float, effect: String = ""):
 	super.setup(start_pos, target_node, dmg, effect)
 	speed = 500
+	if sprite != null:
+		sprite.texture = load("res://assets/art/unified/shared/fx/projectile_rice.png")
+		sprite.scale = Vector2(0.45, 0.45)
 	pierce_count = 0
 	current_pierce = 0
 	burst_radius_px = 0.0
@@ -62,7 +65,3 @@ func set_pierce(count: int):
 
 func set_burst(radius_px: float) -> void:
 	burst_radius_px = max(0.0, radius_px)
-
-func _draw():
-	draw_circle(Vector2.ZERO, 8, Color(1, 0.9, 0.8))
-	draw_string(ThemeDB.fallback_font, Vector2(-6, 4), "🍙", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)

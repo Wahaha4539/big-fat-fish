@@ -1,0 +1,27 @@
+{
+ "set": "enemy_snail_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  887,
+  853
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  443,
+  853
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  443,
+  341
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

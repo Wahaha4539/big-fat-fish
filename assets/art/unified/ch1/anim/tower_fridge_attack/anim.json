@@ -1,0 +1,27 @@
+{
+ "set": "tower_fridge_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  674,
+  640
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  337,
+  640
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  337,
+  256
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

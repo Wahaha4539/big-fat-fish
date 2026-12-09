@@ -1,0 +1,4 @@
+id,hp,speed,armor,reward_rice,leak,traits
+crab,30,35,0,8,1,none
+sardine,18,55,0,5,1,fast
+mullet,70,28,2,14,1,armored

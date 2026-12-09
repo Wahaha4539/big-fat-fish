@@ -1,0 +1,27 @@
+{
+ "set": "enemy_lobster_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  606,
+  670
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  303,
+  670
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  303,
+  268
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

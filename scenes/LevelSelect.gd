@@ -46,7 +46,7 @@ func update_display() -> void:
 	if chapter_accent != null:
 		chapter_accent.color = chapter_color
 
-	meal_tickets_label.text = "饭票：%d" % Global.meal_tickets
+	meal_tickets_label.text = str(Global.meal_tickets)
 
 	var start_level: int = (current_chapter - 1) * 8 + 1
 	for i in range(start_level, start_level + 8):
@@ -62,7 +62,7 @@ func update_display() -> void:
 func _on_level_selected(level: int) -> void:
 	Global.current_level = level
 	Global.current_wave = 1
-	Global.rice = 150 + (Global.get_level_chapter(level) - 1) * 30
+	Global.rice = GameBalance.get_starting_rice(Global.get_level_chapter(level), Global.get_level_in_chapter(level))
 	Global.bowls = 20
 	Global.leftover_batches.clear()
 	get_tree().change_scene_to_file("res://scenes/Game.tscn")

@@ -1,11 +1,43 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scenes/HUD.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://assets/ui_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/VictoryScreen.tscn" id="3_victory"]
 [ext_resource type="PackedScene" path="res://scenes/DefeatScreen.tscn" id="4_defeat"]
-[ext_resource type="Texture2D" path="res://assets/art/mascot_avatar.png" id="5_avatar"]
+[ext_resource type="Texture2D" path="res://assets/art/unified/mascot/avatar_normal.png" id="5_avatar"]
 [ext_resource type="Texture2D" path="res://assets/ui/tutorial_finger.png" id="9_finger"]
+[ext_resource type="Texture2D" path="res://assets/art/unified/shared/ui/hud/top_panel.png" id="10_top"]
+[ext_resource type="Texture2D" path="res://assets/art/unified/shared/ui/hud/tower_card.png" id="11_tower"]
+[ext_resource type="Texture2D" path="res://assets/art/unified/shared/ui/hud/ability_button.png" id="12_ability"]
+[ext_resource type="Texture2D" path="res://assets/art/unified/shared/ui/hud/dialogue_panel.png" id="13_dialogue"]
+
+[sub_resource type="StyleBoxTexture" id="SB_unified_top"]
+texture = ExtResource("10_top")
+texture_margin_left = 48.0
+texture_margin_top = 32.0
+texture_margin_right = 48.0
+texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="SB_unified_tower"]
+texture = ExtResource("11_tower")
+texture_margin_left = 48.0
+texture_margin_top = 48.0
+texture_margin_right = 48.0
+texture_margin_bottom = 48.0
+
+[sub_resource type="StyleBoxTexture" id="SB_unified_ability"]
+texture = ExtResource("12_ability")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="SB_unified_dialogue"]
+texture = ExtResource("13_dialogue")
+texture_margin_left = 64.0
+texture_margin_top = 64.0
+texture_margin_right = 64.0
+texture_margin_bottom = 64.0
 
 [sub_resource type="StyleBoxFlat" id="SB_footer"]
 content_margin_left = 12.0
@@ -229,7 +261,7 @@ script = ExtResource("1_hud")
 anchor_right = 1.0
 offset_bottom = 76.0
 theme = ExtResource("2_theme")
-theme_override_styles/panel = SubResource("SB_footer")
+theme_override_styles/panel = SubResource("SB_unified_top")
 
 [node name="ResourceContainer" type="HBoxContainer" parent="TopPanel"]
 anchor_right = 0.60
@@ -392,7 +424,7 @@ offset_top = -190.0
 offset_right = -8.0
 offset_bottom = -10.0
 theme = ExtResource("2_theme")
-theme_override_styles/panel = SubResource("SB_footer")
+theme_override_styles/panel = SubResource("SB_unified_tower")
 
 [node name="TowerGrid" type="GridContainer" parent="TowerPanel"]
 anchor_right = 1.0
@@ -525,7 +557,8 @@ offset_top = -170.0
 offset_right = -2.0
 offset_bottom = -10.0
 theme = ExtResource("2_theme")
-theme_override_styles/panel = SubResource("SB_footer")
+theme_override_styles/panel = SubResource("SB_unified_dialogue")
+
 
 [node name="AvatarFrame" type="Panel" parent="DialoguePanel"]
 anchor_top = 0.5
@@ -574,7 +607,7 @@ offset_top = -190.0
 offset_right = -12.0
 offset_bottom = -10.0
 theme = ExtResource("2_theme")
-theme_override_styles/panel = SubResource("SB_footer")
+theme_override_styles/panel = SubResource("SB_unified_ability")
 
 [node name="AbilitiesContainer" type="HBoxContainer" parent="AbilitiesPanel"]
 anchor_right = 1.0

@@ -86,6 +86,10 @@ func _process(delta: float) -> void:
 func _start_wave(wave_num: int) -> void:
 	Global.current_wave = wave_num
 	wave_in_progress = true
+	Global.record_wave_start_rice()
+	for tower in towers:
+		if is_instance_valid(tower) and tower.has_method("reset_repair_limit"):
+			tower.reset_repair_limit()
 	current_wave_data = GameData.generate_wave_composition(Global.current_level, wave_num)
 	wave_spawner.start_spawn(current_wave_data)
 	hud.update_wave_info(wave_num, false)
@@ -97,15 +101,25 @@ func _on_wave_completed() -> void:
 	if Global.has_signal("wave_completed"):
 		Global.emit_signal("wave_completed", Global.current_wave)
 
-	var income: int = 30 + (5 * Global.current_wave)
+	var income: int = GameBalance.get_wave_income(Global.current_wave)
 	if Global.talents.get("rice_income", false):
 		income = int(income * 1.2)
 	Global.set_rice(Global.rice + income)
 
-	var leftover: int = int(Global.rice * 0.3)
-	if leftover > 0:
-		Global.add_leftover_batch(leftover)
-		hud.show_message("剩饭回收：+%d 米" % leftover)
+	# 剩饭储蓄（经济任务书第 4 节）：先结算旧批次 TTL，再存本波的份。
+	# 只有场上有冰箱才存：存量 = 本波净新增的 25%，受容量上限约束。
+	Global.update_leftovers()
+	var fridge_count_now: int = 0
+	for tower in towers:
+		if is_instance_valid(tower) and tower.tower_type == "leftover_fridge":
+			fridge_count_now += 1
+	Global.update_fridge_count(fridge_count_now)
+	var leftovers_before: int = Global.get_total_leftovers()
+	Global.store_leftovers_from_wave()
+	var stored: int = Global.get_total_leftovers() - leftovers_before
+	if stored > 0:
+		hud.show_message("剩饭存入冰箱：+%d 米" % stored)
+	hud.update_leftovers_display()
 
 	hud.update_wave_info(Global.current_wave, true)
 	hud.show_dialogue("这波守住了！+%d 米" % income)
@@ -127,6 +141,12 @@ func _victory() -> void:
 	if Global.bowls >= 18:
 		stars = 3
 
+	# 剩饭跨关结算（经济任务书第 4 节）：Boss 关清空，其余关结转（上限 40）。
+	if Global.current_level % 8 == 0:
+		Global.clear_leftovers_after_boss()
+	else:
+		Global.carry_over_leftovers()
+
 	Global.unlocked_levels[Global.current_level + 1] = true
 	Global.stars[Global.current_level] = max(Global.stars.get(Global.current_level, 0), stars)
 	Global.meal_tickets += stars
@@ -141,7 +161,7 @@ func _defeat() -> void:
 	hud.show_dialogue("好像吃多了……")
 
 func _update_leftovers() -> void:
-	Global.update_leftovers()
+	# TTL 按波结算（在 _on_wave_completed 里），这里只刷新显示。
 	hud.update_leftovers_display()
 
 func _on_ability_used(ability_id: String, target_position: Vector2) -> void:
@@ -178,7 +198,7 @@ func _on_next_wave_requested() -> void:
 		hud.notify_wave_started()
 		return
 	if not wave_in_progress:
-		var bonus: int = int((30 + (5 * Global.current_wave)) * 0.2)
+		var bonus: int = GameBalance.get_early_call_bonus(Global.current_wave)
 		Global.set_rice(Global.rice + bonus)
 		_start_wave(Global.current_wave + 1)
 		hud.show_dialogue("提前开波！+%d 米" % bonus)

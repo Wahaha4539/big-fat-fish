@@ -1,0 +1,5 @@
+id,name,tier,cost_rice,dmg,atk_interval,range,projectile_speed,splash_radius,slow_pct,slow_dur,stun_dur,stun_cd,copy_coeff,copy_max_layers,notes
+pitcher,饭团投手鱼,1,50,12,0.8,180,600,0,0,0,0,0,0,0,基础单体投掷
+gong,铁盆锣鱼,2,80,0,3.0,150,0,150,0,0,0.8,3.0,0,0,瞬发范围眩晕 projectile_speed=0 表示瞬发
+fridge,冰箱鱼,2,70,2,1.0,140,0,140,40,1.2,0,0,0,0,瞬发范围减速+小伤害 减速取最强不叠加
+chef,主厨鱼,3,150,10,1.0,170,550,0,0,0,0,0,0.8,2,建造时复制相邻最强非主厨塔 系数0.8 不复制主厨

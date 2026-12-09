@@ -1,0 +1,434 @@
+[
+ {
+  "level": "G1",
+  "chapter": 1,
+  "outcome": "win",
+  "end_wave": 8,
+  "rice": 125.0,
+  "leaks": 10,
+  "duration_s": 210.783333
+ },
+ {
+  "level": "G2",
+  "chapter": 1,
+  "outcome": "win",
+  "end_wave": 8,
+  "rice": 178.0,
+  "leaks": 0,
+  "duration_s": 167.983333
+ },
+ {
+  "level": "G3",
+  "chapter": 1,
+  "outcome": "win",
+  "end_wave": 8,
+  "rice": 42.0,
+  "leaks": 0,
+  "duration_s": 173.016667
+ },
+ {
+  "level": "G4",
+  "chapter": 1,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 94.0,
+  "leaks": 0,
+  "duration_s": 334.233333
+ },
+ {
+  "level": "G5",
+  "chapter": 1,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 74.0,
+  "leaks": 0,
+  "duration_s": 323.116667
+ },
+ {
+  "level": "G6",
+  "chapter": 1,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 77.0,
+  "leaks": 0,
+  "duration_s": 321.633333
+ },
+ {
+  "level": "G7",
+  "chapter": 1,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 40.0,
+  "leaks": 0,
+  "duration_s": 316.05
+ },
+ {
+  "level": "G8",
+  "chapter": 1,
+  "outcome": "win",
+  "end_wave": 12,
+  "rice": 92.0,
+  "leaks": 0,
+  "duration_s": 393.75
+ },
+ {
+  "level": "G9",
+  "chapter": 2,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 92.0,
+  "leaks": 0,
+  "duration_s": 319.216667
+ },
+ {
+  "level": "G10",
+  "chapter": 2,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 196.4,
+  "leaks": 0,
+  "duration_s": 307.4
+ },
+ {
+  "level": "G11",
+  "chapter": 2,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 53.4,
+  "leaks": 0,
+  "duration_s": 352.75
+ },
+ {
+  "level": "G12",
+  "chapter": 2,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 175.4,
+  "leaks": 0,
+  "duration_s": 446.65
+ },
+ {
+  "level": "G13",
+  "chapter": 2,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 50.0,
+  "leaks": 0,
+  "duration_s": 445.933333
+ },
+ {
+  "level": "G14",
+  "chapter": 2,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 39.0,
+  "leaks": 0,
+  "duration_s": 444.266667
+ },
+ {
+  "level": "G15",
+  "chapter": 2,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 13.2,
+  "leaks": 0,
+  "duration_s": 414.3
+ },
+ {
+  "level": "G16",
+  "chapter": 2,
+  "outcome": "win",
+  "end_wave": 12,
+  "rice": 30.4,
+  "leaks": 1,
+  "duration_s": 493.966667
+ },
+ {
+  "level": "G17",
+  "chapter": 3,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 82.6,
+  "leaks": 0,
+  "duration_s": 592.483333
+ },
+ {
+  "level": "G18",
+  "chapter": 3,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 135.8,
+  "leaks": 0,
+  "duration_s": 492.6
+ },
+ {
+  "level": "G19",
+  "chapter": 3,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 168.2,
+  "leaks": 0,
+  "duration_s": 563.933333
+ },
+ {
+  "level": "G20",
+  "chapter": 3,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 82.8,
+  "leaks": 0,
+  "duration_s": 513.716667
+ },
+ {
+  "level": "G21",
+  "chapter": 3,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 83.4,
+  "leaks": 0,
+  "duration_s": 510.8
+ },
+ {
+  "level": "G22",
+  "chapter": 3,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 131.0,
+  "leaks": 1,
+  "duration_s": 489.95
+ },
+ {
+  "level": "G23",
+  "chapter": 3,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 56.4,
+  "leaks": 3,
+  "duration_s": 487.05
+ },
+ {
+  "level": "G24",
+  "chapter": 3,
+  "outcome": "win",
+  "end_wave": 12,
+  "rice": 125.4,
+  "leaks": 1,
+  "duration_s": 574.916667
+ },
+ {
+  "level": "G25",
+  "chapter": 4,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 22.6,
+  "leaks": 0,
+  "duration_s": 187.983333
+ },
+ {
+  "level": "G26",
+  "chapter": 4,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 90.8,
+  "leaks": 0,
+  "duration_s": 223.983333
+ },
+ {
+  "level": "G27",
+  "chapter": 4,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 37.8,
+  "leaks": 3,
+  "duration_s": 240.266667
+ },
+ {
+  "level": "G28",
+  "chapter": 4,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 34.0,
+  "leaks": 5,
+  "duration_s": 219.5
+ },
+ {
+  "level": "G29",
+  "chapter": 4,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 80.8,
+  "leaks": 0,
+  "duration_s": 222.383333
+ },
+ {
+  "level": "G30",
+  "chapter": 4,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 48.6,
+  "leaks": 2,
+  "duration_s": 273.483333
+ },
+ {
+  "level": "G31",
+  "chapter": 4,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 141.4,
+  "leaks": 6,
+  "duration_s": 256.55
+ },
+ {
+  "level": "G32",
+  "chapter": 4,
+  "outcome": "win",
+  "end_wave": 12,
+  "rice": 518.4,
+  "leaks": 8,
+  "duration_s": 319.6
+ },
+ {
+  "level": "G33",
+  "chapter": 5,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 134.6,
+  "leaks": 1,
+  "duration_s": 224.55
+ },
+ {
+  "level": "G34",
+  "chapter": 5,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 200.4,
+  "leaks": 15,
+  "duration_s": 242.666667
+ },
+ {
+  "level": "G35",
+  "chapter": 5,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 203.2,
+  "leaks": 5,
+  "duration_s": 251.3
+ },
+ {
+  "level": "G36",
+  "chapter": 5,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 54.8,
+  "leaks": 2,
+  "duration_s": 288.383333
+ },
+ {
+  "level": "G37",
+  "chapter": 5,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 13.6,
+  "leaks": 8,
+  "duration_s": 191.583333
+ },
+ {
+  "level": "G38",
+  "chapter": 5,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 110.4,
+  "leaks": 4,
+  "duration_s": 358.05
+ },
+ {
+  "level": "G39",
+  "chapter": 5,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 114.4,
+  "leaks": 14,
+  "duration_s": 377.8
+ },
+ {
+  "level": "G40",
+  "chapter": 5,
+  "outcome": "win",
+  "end_wave": 12,
+  "rice": 904.4,
+  "leaks": 6,
+  "duration_s": 393.566667
+ },
+ {
+  "level": "G41",
+  "chapter": 6,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 86.0,
+  "leaks": 0,
+  "duration_s": 365.333333
+ },
+ {
+  "level": "G42",
+  "chapter": 6,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 120.0,
+  "leaks": 0,
+  "duration_s": 273.833333
+ },
+ {
+  "level": "G43",
+  "chapter": 6,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 6.0,
+  "leaks": 0,
+  "duration_s": 394.783333
+ },
+ {
+  "level": "G44",
+  "chapter": 6,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 0.0,
+  "leaks": 2,
+  "duration_s": 349.166667
+ },
+ {
+  "level": "G45",
+  "chapter": 6,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 142.0,
+  "leaks": 2,
+  "duration_s": 363.466667
+ },
+ {
+  "level": "G46",
+  "chapter": 6,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 45.0,
+  "leaks": 5,
+  "duration_s": 306.866667
+ },
+ {
+  "level": "G47",
+  "chapter": 6,
+  "outcome": "win",
+  "end_wave": 10,
+  "rice": 7.0,
+  "leaks": 1,
+  "duration_s": 362.916667
+ },
+ {
+  "level": "G48",
+  "chapter": 6,
+  "outcome": "win",
+  "end_wave": 12,
+  "rice": 1316.0,
+  "leaks": 3,
+  "duration_s": 493.983333
+ }
+]

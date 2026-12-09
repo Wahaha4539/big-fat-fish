@@ -1,0 +1,27 @@
+{
+ "set": "enemy_mold_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  1030,
+  694
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  515,
+  694
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  515,
+  278
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

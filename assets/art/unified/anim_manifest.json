@@ -1,0 +1,412 @@
+[
+ {
+  "set": "crab_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 5,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch1/anim/crab_walk"
+ },
+ {
+  "set": "enemy_boss_mirror_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/enemy_boss_mirror_attack"
+ },
+ {
+  "set": "enemy_boss_mirror_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch1/anim/enemy_boss_mirror_walk"
+ },
+ {
+  "set": "enemy_crab_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/enemy_crab_attack"
+ },
+ {
+  "set": "enemy_mold_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/enemy_mold_attack"
+ },
+ {
+  "set": "enemy_mold_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch1/anim/enemy_mold_walk"
+ },
+ {
+  "set": "enemy_mullet_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/enemy_mullet_attack"
+ },
+ {
+  "set": "enemy_mullet_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch1/anim/enemy_mullet_walk"
+ },
+ {
+  "set": "enemy_sardine_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/enemy_sardine_attack"
+ },
+ {
+  "set": "enemy_sardine_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch1/anim/enemy_sardine_walk"
+ },
+ {
+  "set": "enemy_snail_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/enemy_snail_attack"
+ },
+ {
+  "set": "enemy_snail_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch1/anim/enemy_snail_walk"
+ },
+ {
+  "set": "enemy_squid_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/enemy_squid_attack"
+ },
+ {
+  "set": "enemy_squid_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch1/anim/enemy_squid_walk"
+ },
+ {
+  "set": "pitcher_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/pitcher_attack"
+ },
+ {
+  "set": "tower_bait_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/tower_bait_attack"
+ },
+ {
+  "set": "tower_chef_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/tower_chef_attack"
+ },
+ {
+  "set": "tower_cooker_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/tower_cooker_attack"
+ },
+ {
+  "set": "tower_fridge_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/tower_fridge_attack"
+ },
+ {
+  "set": "tower_gong_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/tower_gong_attack"
+ },
+ {
+  "set": "tower_jellyfish_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/tower_jellyfish_attack"
+ },
+ {
+  "set": "tower_lamp_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/tower_lamp_attack"
+ },
+ {
+  "set": "tower_mine_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/tower_mine_attack"
+ },
+ {
+  "set": "tower_office_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch1/anim/tower_office_attack"
+ },
+ {
+  "set": "enemy_boss_eel_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch2/anim/enemy_boss_eel_attack"
+ },
+ {
+  "set": "enemy_boss_eel_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch2/anim/enemy_boss_eel_walk"
+ },
+ {
+  "set": "enemy_boss_mold_king_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch3/anim/enemy_boss_mold_king_attack"
+ },
+ {
+  "set": "enemy_boss_mold_king_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch3/anim/enemy_boss_mold_king_walk"
+ },
+ {
+  "set": "enemy_boss_outsourcer_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch4/anim/enemy_boss_outsourcer_attack"
+ },
+ {
+  "set": "enemy_boss_outsourcer_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch4/anim/enemy_boss_outsourcer_walk"
+ },
+ {
+  "set": "enemy_clam_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch4/anim/enemy_clam_attack"
+ },
+ {
+  "set": "enemy_clam_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch4/anim/enemy_clam_walk"
+ },
+ {
+  "set": "enemy_seagull_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch4/anim/enemy_seagull_attack"
+ },
+ {
+  "set": "enemy_seagull_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch4/anim/enemy_seagull_walk"
+ },
+ {
+  "set": "enemy_boss_kraken_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch5/anim/enemy_boss_kraken_attack"
+ },
+ {
+  "set": "enemy_boss_kraken_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch5/anim/enemy_boss_kraken_walk"
+ },
+ {
+  "set": "enemy_clone_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch5/anim/enemy_clone_walk"
+ },
+ {
+  "set": "enemy_lobster_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch5/anim/enemy_lobster_attack"
+ },
+ {
+  "set": "enemy_lobster_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch5/anim/enemy_lobster_walk"
+ },
+ {
+  "set": "enemy_boss_goldbeast_attack",
+  "chapter": "anim",
+  "kind": "attack",
+  "frames": 5,
+  "fps": 7,
+  "loop": false,
+  "strike_frame": 3,
+  "path": "ch6/anim/enemy_boss_goldbeast_attack"
+ },
+ {
+  "set": "enemy_boss_goldbeast_walk",
+  "chapter": "anim",
+  "kind": "walk",
+  "frames": 6,
+  "fps": 8,
+  "loop": true,
+  "strike_frame": null,
+  "path": "ch6/anim/enemy_boss_goldbeast_walk"
+ }
+]

@@ -1,0 +1,27 @@
+{
+ "set": "enemy_seagull_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  769,
+  667
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  384,
+  667
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  384,
+  267
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

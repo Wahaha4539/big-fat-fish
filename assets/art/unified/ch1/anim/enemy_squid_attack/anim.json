@@ -1,0 +1,27 @@
+{
+ "set": "enemy_squid_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  615,
+  700
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  307,
+  700
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  307,
+  280
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

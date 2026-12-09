@@ -1,0 +1,24 @@
+{
+ "set": "enemy_lobster_walk",
+ "chapter": "anim",
+ "kind": "walk",
+ "frames": 6,
+ "cell": [
+  415,
+  645
+ ],
+ "fps": 8,
+ "loop": true,
+ "strike_frame": null,
+ "anchor_px": [
+  207,
+  645
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": null,
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

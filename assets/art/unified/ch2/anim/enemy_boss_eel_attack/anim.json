@@ -1,0 +1,27 @@
+{
+ "set": "enemy_boss_eel_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  657,
+  643
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  328,
+  643
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  328,
+  257
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

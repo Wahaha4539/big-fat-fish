@@ -1,0 +1,15 @@
+level_id,wave_idx,enemy_id,count,interval,spawn_delay
+L1,1,crab,5,1.2,0
+L1,2,crab,7,1.1,0
+L1,3,sardine,8,0.7,0
+L1,4,crab,9,1.0,0
+L1,5,sardine,10,0.6,0
+L1,5,mullet,2,2.0,3
+L1,6,crab,11,0.9,0
+L1,7,sardine,12,0.55,0
+L1,7,mullet,3,2.0,4
+L1,8,crab,13,0.85,0
+L1,9,sardine,12,0.5,0
+L1,9,mullet,4,1.8,4
+L1,10,crab,12,0.8,0
+L1,10,mullet,5,1.6,5

@@ -2,26 +2,43 @@ extends Node
 
 class_name GameBalance
 
+# Helper: ceiling division for integers
+static func ceili(value: float) -> int:
+    return int(ceil(value))
+
+# Starting rice formula
+static func get_starting_rice(chapter: int, level_in_chapter: int) -> int:
+    # 140 + 60×(章-1) + 8×(章内关-1)
+    return 140 + 60 * (chapter - 1) + 8 * (level_in_chapter - 1)
+
 # Wave income formula
 static func get_wave_income(wave: int) -> int:
-    return 30 + (5 * wave)
+    # 24 + 4×wave
+    return 24 + 4 * wave
 
 # Early call bonus
 static func get_early_call_bonus(wave: int) -> int:
     var income = get_wave_income(wave)
+    # 波次收入的 20%，向下取整
     return int(income * 0.2)
 
 # Kill reward scaling
 static func get_scaled_reward(base_reward: int, chapter: int) -> int:
-    return int(base_reward * (1.0 + (chapter - 1) * 0.2))
+    # 基础奖励 × (1 + 0.20×(chapter-1))，向下取整
+    return int(base_reward * (1.0 + 0.20 * (chapter - 1)))
 
 # Tower upgrade costs
 static func get_upgrade_cost(base_cost: int, level: int) -> int:
     match level:
-        1: return int(base_cost * 1.6)
-        2: return int(base_cost * 1.8)
-        3: return int(base_cost * 2.0)
+        1: return ceili(base_cost * 1.25)  # ceil(base_cost × 1.25)
+        2: return ceili(base_cost * 1.75)  # ceil(base_cost × 1.75)
+        3: return ceili(base_cost * 2.25)  # ceil(base_cost × 2.25)
         _: return 0
+
+# Repair cost
+static func get_repair_cost(base_cost: int) -> int:
+    # ceil(original_cost × 0.20)
+    return ceili(base_cost * 0.20)
 
 # Tower stat scaling
 static func get_scaled_damage(base_damage: float, level: int) -> float:
@@ -43,7 +60,7 @@ static func get_scaled_range(base_range: float, level: int) -> float:
 
 # Enemy stat scaling
 static func get_scaled_hp(base_hp: float, chapter: int) -> float:
-    return base_hp * pow(1.35, chapter - 1)
+    return base_hp * pow(1.10, chapter - 1)
 
 static func get_scaled_speed(base_speed: float, chapter: int) -> float:
     return base_speed * pow(1.03, chapter - 1)

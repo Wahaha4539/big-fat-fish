@@ -2,6 +2,44 @@ extends Node
 
 class_name GameData
 
+const UNIFIED_TOWER_ASSETS := {
+	"rice_ball_launcher": {"static": "ch1/towers/tower_pitcher.png", "attack": "ch1/anim/pitcher_attack/anim.tres"},
+	"iron_basin_gong": {"static": "ch1/towers/tower_gong.png", "attack": "ch1/anim/tower_gong_attack/anim.tres"},
+	"rice_cooker_turret": {"static": "ch1/towers/tower_cooker.png", "attack": "ch1/anim/tower_cooker_attack/anim.tres"},
+	"pufferfish_mine": {"static": "ch1/towers/tower_mine.png", "attack": "ch1/anim/tower_mine_attack/anim.tres"},
+	"jellyfish_coil": {"static": "ch1/towers/tower_jellyfish.png", "attack": "ch1/anim/tower_jellyfish_attack/anim.tres"},
+	"leftover_fridge": {"static": "ch1/towers/tower_fridge.png", "attack": "ch1/anim/tower_fridge_attack/anim.tres"},
+	"outsource_fish_office": {"static": "ch1/towers/tower_office.png", "attack": "ch1/anim/tower_office_attack/anim.tres"},
+	"anglerfish_lamp": {"static": "ch1/towers/tower_lamp.png", "attack": "ch1/anim/tower_lamp_attack/anim.tres"},
+	"bait_rice_bowl": {"static": "ch1/towers/tower_bait.png", "attack": "ch1/anim/tower_bait_attack/anim.tres"},
+	"distillation_tower": {"static": "ch1/towers/tower_chef.png", "attack": "ch1/anim/tower_chef_attack/anim.tres"}
+}
+
+const UNIFIED_ENEMY_ASSETS := {
+	"rice_thief_crab": {"static": "ch1/enemies/enemy_crab.png", "walk": "ch1/anim/crab_walk/anim.tres", "attack": "ch1/anim/enemy_crab_attack/anim.tres"},
+	"token_nibbler_sardine": {"static": "ch1/enemies/enemy_sardine.png", "walk": "ch1/anim/enemy_sardine_walk/anim.tres", "attack": "ch1/anim/enemy_sardine_attack/anim.tres"},
+	"mirror_mullet": {"static": "ch1/enemies/enemy_mullet.png", "walk": "ch1/anim/enemy_mullet_walk/anim.tres", "attack": "ch1/anim/enemy_mullet_attack/anim.tres"},
+	"mold_blob": {"static": "ch1/enemies/enemy_mold.png", "walk": "ch1/anim/enemy_mold_walk/anim.tres", "attack": "ch1/anim/enemy_mold_attack/anim.tres"},
+	"rate_limit_snail": {"static": "ch1/enemies/enemy_snail.png", "walk": "ch1/anim/enemy_snail_walk/anim.tres", "attack": "ch1/anim/enemy_snail_attack/anim.tres"},
+	"persona_loader_squid": {"static": "ch1/enemies/enemy_squid.png", "walk": "ch1/anim/enemy_squid_walk/anim.tres", "attack": "ch1/anim/enemy_squid_attack/anim.tres"},
+	"clock_out_clam": {"static": "ch4/enemies/enemy_clam.png", "walk": "ch4/anim/enemy_clam_walk/anim.tres", "attack": "ch4/anim/enemy_clam_attack/anim.tres"},
+	"comment_spammer_gull": {"static": "ch4/enemies/enemy_seagull.png", "walk": "ch4/anim/enemy_seagull_walk/anim.tres", "attack": "ch4/anim/enemy_seagull_attack/anim.tres"},
+	"clone_flood": {"static": "ch5/enemies/enemy_clone.png", "walk": "ch5/anim/enemy_clone_walk/anim.tres", "attack": ""},
+	"overtime_lobster": {"static": "ch5/enemies/enemy_lobster.png", "walk": "ch5/anim/enemy_lobster_walk/anim.tres", "attack": "ch5/anim/enemy_lobster_attack/anim.tres"},
+	"boss_1": {"static": "ch1/enemies/enemy_mirror.png", "walk": "ch1/anim/enemy_boss_mirror_walk/anim.tres", "attack": "ch1/anim/enemy_boss_mirror_attack/anim.tres"},
+	"boss_2": {"static": "ch2/enemies/enemy_boss_eel.png", "walk": "ch2/anim/enemy_boss_eel_walk/anim.tres", "attack": "ch2/anim/enemy_boss_eel_attack/anim.tres"},
+	"boss_3": {"static": "ch3/enemies/enemy_boss_mold_king.png", "walk": "ch3/anim/enemy_boss_mold_king_walk/anim.tres", "attack": "ch3/anim/enemy_boss_mold_king_attack/anim.tres"},
+	"boss_4": {"static": "ch4/enemies/enemy_boss_outsourcer.png", "walk": "ch4/anim/enemy_boss_outsourcer_walk/anim.tres", "attack": "ch4/anim/enemy_boss_outsourcer_attack/anim.tres"},
+	"boss_5": {"static": "ch5/enemies/enemy_boss_kraken.png", "walk": "ch5/anim/enemy_boss_kraken_walk/anim.tres", "attack": "ch5/anim/enemy_boss_kraken_attack/anim.tres"},
+	"boss_6": {"static": "ch6/enemies/enemy_boss_goldbeast.png", "walk": "ch6/anim/enemy_boss_goldbeast_walk/anim.tres", "attack": "ch6/anim/enemy_boss_goldbeast_attack/anim.tres"}
+}
+
+static func get_unified_tower_asset(tower_id: String) -> Dictionary:
+	return UNIFIED_TOWER_ASSETS.get(tower_id, {})
+
+static func get_unified_enemy_asset(enemy_id: String) -> Dictionary:
+	return UNIFIED_ENEMY_ASSETS.get(enemy_id, {})
+
 # ---------------------------------------------------------------------------
 # TOWERS —— 数据与上一版完全一致，未改动任何数值与文案。
 # ---------------------------------------------------------------------------
@@ -12,8 +50,8 @@ const TOWERS = {
 		"short_name": "饭团投手",
 		"job": "沿着路线投掷热乎乎的饭团。",
 		"description": "向敌人发射饭团",
-		"cost": 50,
-		"damage": 12,
+		"cost": 65,
+		"damage": 9,
 		"fire_interval": 0.8,
 		"range": 3.5,
 		"icon": "🍙",
@@ -41,9 +79,9 @@ const TOWERS = {
 		"short_name": "铁盆锣",
 		"job": "敲响铁盆，所有人都会停下来听。",
 		"description": "范围眩晕攻击",
-		"cost": 80,
+		"cost": 75,
 		"damage": 0,
-		"stun_duration": 1.2,
+		"stun_duration": 1.8,
 		"aoe_radius": 2.0,
 		"fire_interval": 2.5,
 		"range": 2.5,
@@ -162,12 +200,12 @@ const TOWERS = {
 		"short_name": "冰箱",
 		"job": "用昨天的剩饭冻住敌人。",
 		"description": "减速敌人，储存剩饭",
-		"cost": 70,
+		"cost": 60,
 		"damage": 0,
-		"slow_amount": 0.25,
-		"slow_radius": 2.0,
+		"slow_amount": 0.55,
+		"slow_radius": 2.5,
 		"fire_interval": 0.0,
-		"range": 2.0,
+		"range": 2.5,
 		"icon": "🧊",
 		"color": Color(0.6, 0.9, 1.0),
 		"tint": Color(0.52, 0.82, 0.92),
@@ -224,7 +262,7 @@ const TOWERS = {
 		"short_name": "台灯",
 		"job": "举着灯，让谁都藏不住。",
 		"description": "照出隐身敌人，伤害光环",
-		"cost": 60,
+		"cost": 50,
 		"damage": 0,
 		"reveal_range": 4.0,
 		"aura_damage_bonus": 0.10,
@@ -255,7 +293,7 @@ const TOWERS = {
 		"short_name": "诱饵碗",
 		"job": "摆出一只诱饵碗。谁都想咬一口。",
 		"description": "引诱饿着肚子的敌人",
-		"cost": 30,
+		"cost": 25,
 		"damage": 0,
 		"lure_duration": 3.0,
 		"lifetime": 30.0,
@@ -287,11 +325,11 @@ const TOWERS = {
 		"short_name": "主厨",
 		"job": "高级分身。端着金盆，复制身边最强的厨师。",
 		"description": "复制相邻的最强塔",
-		"cost": 200,
+		"cost": 150,
 		"damage": 10,
 		"fire_interval": 1.0,
 		"range": 3.0,
-		"copy_ratio": 0.5,
+		"copy_ratio": 0.8,
 		"icon": "🔬",
 		"color": Color(1, 0.9, 0.5),
 		"tint": Color(0.95, 0.76, 0.3),
@@ -352,7 +390,7 @@ const ENEMIES = {
 		"icon": "👥", "color": Color(0.75, 0.85, 0.95), "special": "blocker"
 	},
 	"overtime_lobster": {
-		"name": "加班龙虾", "hp": 300, "speed": 0.4, "leak": 3, "reward": 25,
+		"name": "加班龙虾", "hp": 200, "speed": 0.4, "leak": 3, "reward": 25,
 		"icon": "🦞", "color": Color(1, 0.45, 0.35), "special": "armored"
 	}
 }
@@ -533,7 +571,7 @@ const TANK_ENEMIES := [
 	"overtime_lobster"
 ]
 
-const MAX_WAVE_TOTAL: int = 40
+const MAX_WAVE_TOTAL: int = 32
 
 static func get_tower_data(tower_id: String) -> Dictionary:
 	return TOWERS.get(tower_id, {})
@@ -548,6 +586,16 @@ static func get_tower_short_name(tower_id: String) -> String:
 	return str(data.get("short_name", data.get("name", tower_id)))
 
 static func get_enemy_data(enemy_id: String) -> Dictionary:
+	if enemy_id.begins_with("boss_"):
+		var chapter: int = int(enemy_id.substr(5))
+		var boss: Dictionary = BOSSES.get(chapter, {}).duplicate(true)
+		if boss.is_empty():
+			return {}
+		boss["hp"] = boss.get("base_hp", 800)
+		boss["speed"] = boss.get("speed", 0.6)
+		boss["leak"] = boss.get("leak", 5)
+		boss["reward"] = boss.get("reward", 100)
+		return boss
 	return ENEMIES.get(enemy_id, {})
 
 static func get_boss_data(chapter: int) -> Dictionary:
@@ -588,15 +636,15 @@ static func _chapter_coefficient(chapter: int) -> float:
 		1: return 0.9
 		2: return 1.0
 		3: return 1.12
-		4: return 1.22
-		5: return 1.32
-		_: return 1.45
+		4: return 1.05
+		5: return 1.05
+		_: return 0.85
 
 # 敌人血量成长（章内平滑爬坡，叠加在 BaseEnemy 的章节倍率之上）：
 # 章内每关 +6%，每波 +2%。第 48 关第 12 波约为同章第 1 关第 1 波的 ×1.73。
 static func get_enemy_hp_multiplier(level: int, wave: int) -> float:
 	var in_chapter: int = Global.get_level_in_chapter(level)
-	return (1.0 + float(max(0, in_chapter - 1)) * 0.06) * (1.0 + float(max(0, wave - 1)) * 0.02)
+	return (1.0 + float(max(0, in_chapter - 1)) * 0.045) * (1.0 + float(max(0, wave - 1)) * 0.02)
 
 static func _is_tank(enemy_id: String) -> bool:
 	return TANK_ENEMIES.has(enemy_id)
@@ -637,7 +685,7 @@ static func generate_wave_composition(level: int, wave: int) -> Dictionary:
 	rng.seed = level * 7919 + wave * 104729 + chapter * 31
 
 	# 成长基数（沿用原公式）× 章节系数
-	var growth: float = 1.0 + float(wave - 1) * 0.15 + float(in_chapter - 1) * 0.10
+	var growth: float = 1.0 + float(wave - 1) * 0.12
 	var total_mult: float = growth * _chapter_coefficient(chapter)
 
 	# 节奏：每 4 波一个喘息波；第 5 波与倒数第 2 波为尖峰波；最后一波为决战波
@@ -680,6 +728,14 @@ static func generate_wave_composition(level: int, wave: int) -> Dictionary:
 
 	# 每波总数上限
 	_trim_to_cap(composition, MAX_WAVE_TOTAL)
+
+	# G40（第 5 章 Boss 关）开局编成削减（2026-12-10 Sato 拍板）：
+	# 该关 3 车道 + 第 1 波总血量高于 G48，436 起始饭摊到三线后
+	# 开局即崩（裸模三家均死于第 1-2 波）。仅削第 1-4 波数量 ×0.8，
+	# 中后段压力保留，靠阵容滚雪球与控制链衔接。
+	if level == 40 and wave <= 4:
+		for enemy_id in composition.keys():
+			composition[enemy_id] = max(1, int(floor(float(composition[enemy_id]) * 0.8)))
 
 	# Boss：只在 boss 关的最后一波出现（boss 关共 12 波）
 	var is_boss_level: bool = in_chapter == 8

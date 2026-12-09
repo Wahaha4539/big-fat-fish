@@ -1,0 +1,27 @@
+{
+ "set": "enemy_boss_outsourcer_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  598,
+  650
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  299,
+  650
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  299,
+  260
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

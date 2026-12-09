@@ -1,43 +1,36 @@
 ; Engine configuration file.
 ; It's best edited using the editor UI and not directly,
 ; since the parameters that go here are not all obvious.
-; 
+;
 ; Format:
-;   [section]
-;   param = value
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Big Fat Fish: Guard the Rice Cooker"
+run/main_scene="res://scenes/MainMenu.tscn"
+config/features=PackedStringArray("4.7")
+config/icon="res://assets/icon.png"
+
+[audio]
+
+default_bus_layout="res://audio/bus_layout.tres"
 
 [autoload]
 
 Global="*res://scripts/Global.gd"
 PerformanceOptimizer="*res://scripts/PerformanceOptimizer.gd"
 
-[application]
-
-config/name = "Big Fat Fish: Guard the Rice Cooker"
-run/main_scene = "res://scenes/MainMenu.tscn"
-config/icon = "res://assets/icon.png"
-
-[audio]
-
-default_bus_layout = "res://audio/bus_layout.tres"
-
 [display]
 
-window/size/viewport_width = 1920
-window/size/viewport_height = 1080
-window/size/window_width_override = 1920
-window/size/window_height_override = 1080
-window/stretch/mode = "canvas_items"
-window/stretch/aspect = "keep"
-
-[physics]
-
-common/enable_pause_aware_picking = true
-
-[rendering]
-
-anti_aliasing/quality/msaa_2d = 2
-textures/canvas_textures/default_texture_filter=3
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+window/stretch/mode="canvas_items"
 
 [gui]
 
@@ -45,76 +38,86 @@ theme/custom_font="res://assets/fonts/ZCOOLKuaiLe-Regular.ttf"
 
 [input]
 
-ui_up = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 16777232 }
-    ]
+ui_accept={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 32
+}, {
+"physical_keycode": 16777221
+}]
 }
-ui_down = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 16777234 }
-    ]
+ui_cancel={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 16777217
+}]
 }
-ui_left = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 16777231 }
-    ]
+ui_left={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 16777231
+}]
 }
-ui_right = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 16777233 }
-    ]
+ui_right={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 16777233
+}]
 }
-ui_accept = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 32 },
-        { "physical_keycode": 16777221 }
-    ]
+ui_up={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 16777232
+}]
 }
-ui_cancel = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 16777217 }
-    ]
+ui_down={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 16777234
+}]
 }
-pause = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 16777218 }
-    ]
+pause={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 16777218
+}]
 }
-ability_1 = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 49 }
-    ]
+ability_1={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 49
+}]
 }
-ability_2 = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 50 }
-    ]
+ability_2={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 50
+}]
 }
-ability_3 = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 51 }
-    ]
+ability_3={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 51
+}]
 }
-ability_4 = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 52 }
-    ]
+ability_4={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 52
+}]
 }
-next_wave = {
-    "deadzone": 0.5,
-    "events": [
-        { "physical_keycode": 16777220 }
-    ]
+next_wave={
+"deadzone": 0.5,
+"events": [{
+"physical_keycode": 16777220
+}]
 }
+
+[physics]
+
+common/enable_pause_aware_picking=true
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=3
+anti_aliasing/quality/msaa_2d=2

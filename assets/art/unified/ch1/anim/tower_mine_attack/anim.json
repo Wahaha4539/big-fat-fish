@@ -1,0 +1,27 @@
+{
+ "set": "tower_mine_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  585,
+  693
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  292,
+  693
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  292,
+  277
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

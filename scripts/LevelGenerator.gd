@@ -30,7 +30,7 @@ static func generate_level_data(level: int) -> Dictionary:
 		"level": level,
 		"chapter": chapter,
 		"level_in_chapter": level_in_chapter,
-		"starting_rice": 150 + (chapter - 1) * 40 + (level_in_chapter - 1) * 10,
+		"starting_rice": GameBalance.get_starting_rice(chapter, level_in_chapter),
 		"bowls": 25 if is_boss_level else 20,
 		"waves": _wave_count(chapter, level_in_chapter, is_boss_level),
 		"is_boss_level": is_boss_level
@@ -59,8 +59,8 @@ static func get_boss_data_for_level(level: int) -> Dictionary:
 	var boss_data: Dictionary = GameData.get_boss_data(chapter).duplicate(true)
 
 	if not boss_data.is_empty():
-		# 缩放逻辑保持原样：血量随章节 1.35^(ch-1)，奖励 +20%/章
-		boss_data["hp"] = int(int(boss_data.get("base_hp", 0)) * pow(1.35, chapter - 1))
+		# 缩放逻辑：血量随章节 1.10^(ch-1)（2026-12-09 调优，原 1.35），奖励 +20%/章
+		boss_data["hp"] = int(int(boss_data.get("base_hp", 0)) * pow(1.10, chapter - 1))
 		boss_data["reward"] = int(int(boss_data.get("reward", 0)) * (1.0 + (chapter - 1) * 0.2))
 
 	return boss_data

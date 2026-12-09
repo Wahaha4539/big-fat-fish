@@ -17,13 +17,5 @@ static func get_tower_upgrade_cost(tower_type: String, current_level: int) -> in
     if not data or current_level >= 3:
         return 0
     
-    var base_cost = data.cost
-    var total_mult = 1.0
-    
-    for level in range(1, current_level + 1):
-        if level == 1:
-            total_mult *= 1.6
-        elif level == 2:
-            total_mult *= 1.8
-    
-    return int(base_cost * total_mult * 0.5)  # Upgrade cost is half of next level cost
+    # Use GameBalance's new upgrade cost formula: 1.25 for level 1, 1.75 for level 2
+    return GameBalance.get_upgrade_cost(data.cost, current_level + 1)

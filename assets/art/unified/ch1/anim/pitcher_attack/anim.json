@@ -1,0 +1,27 @@
+{
+ "set": "pitcher_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  460,
+  560
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  230,
+  560
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  230,
+  224
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

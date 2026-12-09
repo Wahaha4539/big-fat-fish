@@ -1,0 +1,27 @@
+{
+ "set": "enemy_boss_mirror_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  548,
+  640
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  274,
+  640
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  274,
+  256
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

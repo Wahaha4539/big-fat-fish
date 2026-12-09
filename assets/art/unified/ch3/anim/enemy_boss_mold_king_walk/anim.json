@@ -1,0 +1,24 @@
+{
+ "set": "enemy_boss_mold_king_walk",
+ "chapter": "anim",
+ "kind": "walk",
+ "frames": 6,
+ "cell": [
+  502,
+  640
+ ],
+ "fps": 8,
+ "loop": true,
+ "strike_frame": null,
+ "anchor_px": [
+  251,
+  640
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": null,
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

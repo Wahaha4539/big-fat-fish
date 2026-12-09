@@ -1,0 +1,27 @@
+{
+ "set": "tower_office_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  637,
+  640
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  318,
+  640
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  318,
+  256
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

@@ -42,7 +42,7 @@ func _spawn_next_enemy():
         lane = paths[lane_cursor % paths.size()]
         lane_cursor += 1
     if lane.size() > 0:
-        spawn_pos = lane[0] * 64 + Vector2(32, 32)  # Center of tile
+        spawn_pos = get_parent().map.get_spawn_position((lane_cursor - 1) % paths.size())
 
     # Acquire and reset a reusable enemy instance.
     var enemy: Node2D = PerformanceOptimizer.acquire_enemy(get_parent().enemy_container)
@@ -55,10 +55,7 @@ func _spawn_next_enemy():
         get_parent().enemies.append(enemy)
 
 func _convert_path_to_pixels(path: Array) -> Array:
-    var pixel_path = []
-    for point in path:
-        pixel_path.append(point * 64 + Vector2(32, 32))
-    return pixel_path
+    return path.duplicate()
 
 func _on_spawn_timer_timeout():
     _spawn_next_enemy()

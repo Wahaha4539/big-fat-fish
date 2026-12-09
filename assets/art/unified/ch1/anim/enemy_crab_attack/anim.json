@@ -1,0 +1,27 @@
+{
+ "set": "enemy_crab_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  661,
+  642
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  330,
+  642
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  330,
+  257
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

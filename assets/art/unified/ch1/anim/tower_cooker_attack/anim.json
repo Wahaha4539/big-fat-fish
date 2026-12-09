@@ -1,0 +1,27 @@
+{
+ "set": "tower_cooker_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  762,
+  659
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  381,
+  659
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  381,
+  264
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}

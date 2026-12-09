@@ -25,6 +25,10 @@ func setup_basin(from_pos: Vector2, to_pos: Vector2, stun: float) -> void:
 	should_remove = false
 	visible = true
 	process_mode = Node.PROCESS_MODE_INHERIT
+	if has_node("Sprite"):
+		$Sprite.texture = load("res://assets/art/unified/shared/fx/fx_ring.png")
+		$Sprite.scale = Vector2(0.4, 0.4)
+
 
 func _process(delta: float) -> void:
 	if should_remove:
@@ -68,9 +72,4 @@ func _release_to_pool() -> void:
 	PerformanceOptimizer.release_projectile(self)
 
 func _draw() -> void:
-	var tint: Color = Color(0.72, 0.82, 0.92, 0.95)
-	draw_set_transform(Vector2.ZERO, spin, Vector2.ONE)
-	draw_circle(Vector2.ZERO, 16.0, tint)
-	draw_circle(Vector2.ZERO, 12.0, tint.darkened(0.35))
-	draw_arc(Vector2.ZERO, 16.0, 0.0, TAU, 24, Color(0.95, 0.97, 1.0, 0.9), 2.5)
-	draw_line(Vector2(14, 0), Vector2(24, 0), tint, 3.0)
+	pass

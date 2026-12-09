@@ -1,0 +1,27 @@
+{
+ "set": "enemy_boss_goldbeast_attack",
+ "chapter": "anim",
+ "kind": "attack",
+ "frames": 5,
+ "cell": [
+  571,
+  810
+ ],
+ "fps": 7,
+ "loop": false,
+ "strike_frame": 3,
+ "anchor_px": [
+  285,
+  810
+ ],
+ "anchor_norm": [
+  0.5,
+  1.0
+ ],
+ "spawn_px": [
+  285,
+  324
+ ],
+ "sheet": "sheet.png",
+ "frames_dir": "."
+}
