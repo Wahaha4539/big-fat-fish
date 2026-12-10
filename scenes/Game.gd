@@ -147,13 +147,24 @@ func _on_wave_completed() -> void:
 		_victory()
 
 func _on_enemy_leaked(enemy_data: Dictionary) -> void:
-	Global.set_bowls(Global.bowls - int(enemy_data.get("leak", 1)))
+	Global.set_bowls(maxi(0, Global.bowls - int(enemy_data.get("leak", 1))))
 	if Global.bowls <= 5 and Global.bowls > 0:
 		hud.show_dialogue("只剩 %d 个碗了！小心！" % Global.bowls)
 	if Global.bowls <= 0:
 		_defeat()
 
+func _finish_match(screen: Control) -> void:
+	wave_in_progress = false
+	Global.game_paused = true
+	# Stop combat timers, HUD input and shortcuts while the result buttons stay live.
+	screen.process_mode = Node.PROCESS_MODE_ALWAYS
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+func _exit_tree() -> void:
+	Global.game_paused = false
+
 func _victory() -> void:
+	_finish_match(hud.victory_screen)
 	var stars: int = 1
 	if Global.bowls >= 10:
 		stars = 2
@@ -175,8 +186,7 @@ func _victory() -> void:
 	hud.show_dialogue("能去你家吃饭吗？就一碗。")
 
 func _defeat() -> void:
-	wave_in_progress = false
-	Global.game_paused = true
+	_finish_match(hud.defeat_screen)
 	hud.show_defeat()
 	hud.show_dialogue("好像吃多了……")
 

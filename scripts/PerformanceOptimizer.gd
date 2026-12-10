@@ -155,8 +155,8 @@ func cleanup_old_objects() -> void:
 
 func _take_from_pool(pool: Array[Node2D]) -> Node2D:
 	while not pool.is_empty():
-		var candidate: Node2D = pool.pop_back() as Node2D
-		if candidate != null and is_instance_valid(candidate):
+		var candidate: Variant = pool.pop_back()
+		if is_instance_valid(candidate):
 			return candidate
 	return null
 

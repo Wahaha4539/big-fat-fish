@@ -2,6 +2,11 @@ extends Node
 
 class_name VisualEffects
 
+# Keep combat art proportional to units regardless of the source canvas size.
+static func fit_sprite(sprite: Sprite2D, long_edge_px: float) -> void:
+    var size := sprite.texture.get_size()
+    sprite.scale = Vector2.ONE * (long_edge_px / maxf(size.x, size.y))
+
 static var _circle_polygon_cache: Dictionary = {}
 
 # Particle effects for different game events

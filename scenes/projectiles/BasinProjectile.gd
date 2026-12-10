@@ -27,7 +27,7 @@ func setup_basin(from_pos: Vector2, to_pos: Vector2, stun: float) -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT
 	if has_node("Sprite"):
 		$Sprite.texture = load("res://assets/art/unified/shared/fx/fx_ring.png")
-		$Sprite.scale = Vector2(0.4, 0.4)
+		VisualEffects.fit_sprite($Sprite, 56.0)
 
 
 func _process(delta: float) -> void:

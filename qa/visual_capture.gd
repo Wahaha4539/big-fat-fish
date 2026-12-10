@@ -40,20 +40,26 @@ func snapshot(name_: String) -> bool:
 	var path := output.path_join(name_ + ".png")
 	return check(image.save_png(path) == OK, "%s %s" % [path, image.get_size()])
 
-func play() -> void:
+func open_first_level() -> Node:
 	var tree := get_tree()
-	if not check(not output.is_empty() and OS.get_user_data_dir().get_file() == output.get_file(), "isolated user:// " + OS.get_user_data_dir()): return
-	if not check(DisplayServer.get_name() != "headless" and AudioServer.get_driver_name() == "Dummy", "display=%s audio=%s" % [DisplayServer.get_name(), AudioServer.get_driver_name()]): return
+	if not check(not output.is_empty() and OS.get_user_data_dir().get_file() == output.get_file(), "isolated user:// " + OS.get_user_data_dir()): return null
+	if not check(DisplayServer.get_name() != "headless" and AudioServer.get_driver_name() == "Dummy", "display=%s audio=%s" % [DisplayServer.get_name(), AudioServer.get_driver_name()]): return null
 	# Keep this observer alive while the normal menu handlers change scenes.
 	tree.current_scene = null
 	tree.change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await tree.scene_changed
 	await tree.create_timer(0.5).timeout
 	await click(center(tree.current_scene.campaign_button))
-	if not check(tree.current_scene != null and tree.current_scene.name == "LevelSelect", "campaign click opens level select"): return
+	if not check(tree.current_scene != null and tree.current_scene.name == "LevelSelect", "campaign click opens level select"): return null
 	await click(center(tree.current_scene.level_buttons[0]))
 	var game := tree.current_scene
-	if not check(game != null and game.name == "Game" and Global.current_level == 1, "level 1 click opens game"): return
+	if not check(game != null and game.name == "Game" and Global.current_level == 1, "level 1 click opens game"): return null
+	return game
+
+func play() -> void:
+	var tree := get_tree()
+	var game := await open_first_level()
+	if game == null: return
 	var hud = game.get_node("HUD")
 	if not check(hud._tutorial_active and not game.wave_in_progress, "fresh tutorial before wave 1"): return
 	for step in [1, 2]:

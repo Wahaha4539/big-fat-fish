@@ -25,15 +25,14 @@ var _tint: Color = Color(1, 1, 1)
 var _job_frames: Array[Texture2D] = []
 var _anim_idx: int = 0
 var _anim_t: float = 0.0
-var _idle_frames: Array[Texture2D] = []
 var _idle_t: float = 0.0
-var _idle_idx: int = -1
 var _attack_frames: Array[Texture2D] = []
+var _attack_body_height: float = 0.0
+var _throw_angles: Array = []
 var _attack_active: bool = false
 var _attack_strike_done: bool = false
 var _attack_target: Node2D = null
 var _attack_frame_t: float = 0.0
-var _idle_by_view: Dictionary = {}
 var _view: String = "front"
 var _face_left: bool = false
 var _buff_fire_mult: float = 1.0
@@ -145,7 +144,7 @@ func _disable_tower() -> void:
 	is_disabled = true
 	disabled_remaining = 8.0
 	current_target = null
-	_attack_active = false
+	_reset_attack_animation()
 	if body != null:
 		body.modulate = Color(0.42, 0.42, 0.42, 1.0)
 
@@ -307,15 +306,13 @@ func _is_target_valid(target_node: Node2D) -> bool:
 	return global_position.distance_to(target_node.global_position) <= range_px
 
 func _reset_attack_animation() -> void:
+	_attack_active = false
+	_attack_target = null
+	body.rotation = 0.0
 	_anim_idx = 0
 	_anim_t = 0.0
-	_idle_idx = -1
-	if _idle_frames.size() >= 2:
-		_update_idle(0.0)
-	elif _idle_frames.size() == 1 and body != null:
-		body.texture = _idle_frames[0]
-	elif _job_frames.size() > 0 and body != null:
-		body.texture = _job_frames[0]
+	if not _job_frames.is_empty():
+		_set_body_frame(_job_frames[0])
 
 func _clear_target_and_reset_attack() -> void:
 	current_target = null
@@ -375,45 +372,66 @@ func _find_target() -> Node2D:
 			closest_dist = dist
 	return closest
 
+func _set_body_frame(frame: Texture2D) -> void:
+	body.texture = frame
+	var source_height := float(frame.get_height())
+	var body_height := _attack_body_height if _attack_body_height > 0.0 and frame is AtlasTexture else source_height
+	_body_scale = CHIBI_TARGET_HEIGHT / body_height
+	_body_base_y = 32.0 - source_height * _body_scale * 0.5
+	body.position.y = _body_base_y
+	body.scale = Vector2.ONE * _body_scale
+
+func _attack_frame_count() -> int:
+	return _throw_angles.size() if not _throw_angles.is_empty() else _attack_frames.size()
+
+func _show_attack_pose(index: int) -> void:
+	if not _throw_angles.is_empty():
+		body.rotation_degrees = float(_throw_angles[index]) * (-1.0 if _face_left else 1.0)
+	else:
+		_set_body_frame(_attack_frames[index])
+
 func _start_attack_anim() -> void:
-	if _attack_frames.is_empty() or _attack_active:
+	if _attack_frame_count() == 0 or _attack_active:
 		return
 	_attack_active = true
 	_attack_strike_done = false
+	body.rotation = 0.0
+	body.position = Vector2(0.0, _body_base_y)
+	body.scale = Vector2.ONE * _body_scale
 	_attack_frame_t = 0.0
 	_anim_idx = 0
-	body.texture = _attack_frames[0]
+	_show_attack_pose(0)
 
 func _update_attack_anim(delta: float) -> void:
 	if _attack_active:
 		_attack_frame_t += delta
-		if _attack_frame_t >= 1.0 / 7.0:
-			_attack_frame_t = 0.0
+		while _attack_active and _attack_frame_t >= 1.0 / 7.0:
+			_attack_frame_t -= 1.0 / 7.0
 			_anim_idx += 1
-			if _anim_idx < _attack_frames.size():
-				body.texture = _attack_frames[_anim_idx]
+			if _anim_idx < _attack_frame_count():
+				_show_attack_pose(_anim_idx)
 			if _anim_idx == 3 and not _attack_strike_done:
 				_attack_strike_done = true
 				_resolve_tower_attack()
-			if _anim_idx >= _attack_frames.size():
+			if _anim_idx >= _attack_frame_count():
+				body.rotation = 0.0
 				_attack_active = false
 				_anim_idx = 0
 				if not _job_frames.is_empty():
-					body.texture = _job_frames[0]
+					_set_body_frame(_job_frames[0])
 		return
 	_update_idle(delta)
 
 func _update_idle(delta: float) -> void:
-	if _idle_frames.size() < 2 or body == null:
-		return
-	_idle_t += delta
-	var n: int = _idle_frames.size()
-	var period: int = 2 * (n - 1)
-	var k: int = int(_idle_t / 0.14) % period
-	var idx: int = k if k < n else period - k
-	if idx != _idle_idx:
-		_idle_idx = idx
-		body.texture = _idle_frames[idx]
+	# One continuous breath and weight shift on the current character art.
+	# The transform belongs only to idle; an attack starts in its own neutral pose.
+	_idle_t = fmod(_idle_t + delta, 2.0)
+	var phase := _idle_t * PI + _bob_phase
+	var breath := sin(phase)
+	var stretch := 1.0 + 0.045 * breath
+	body.scale = Vector2(_body_scale / stretch, _body_scale * stretch)
+	body.rotation = deg_to_rad(3.5) * sin(phase + PI / 3.0)
+	body.position = Vector2(1.5 * sin(phase), _body_base_y - CHIBI_TARGET_HEIGHT * (stretch - 1.0) * 0.5 - 1.5 * breath)
 
 func _fire_at_target(target_node: Node2D) -> void:
 	if _attack_active or not _is_target_valid(target_node):
@@ -422,7 +440,7 @@ func _fire_at_target(target_node: Node2D) -> void:
 	_hop = 1.0
 	_attack_target = target_node
 	_start_attack_anim()
-	if _attack_frames.is_empty():
+	if _attack_frame_count() == 0:
 		_resolve_tower_attack()
 
 func _resolve_tower_attack() -> void:
@@ -449,7 +467,7 @@ func _resolve_tower_attack() -> void:
 			if duration > 0.0 and target_node.has_method("apply_burn"):
 				target_node.apply_burn(damage / duration, duration)
 			_spawn_rice_ball(target_node, 0.0)
-			_play_unified_fx("fx_steam.png", global_position + Vector2(0, -48), 0.6)
+			_play_unified_fx("fx_steam.png", global_position + Vector2(0, -48), 64.0)
 			_play_tower_fire_sound()
 		"pufferfish_mine":
 			var mine: Node2D = _spawn_rice_ball(target_node, damage)
@@ -458,7 +476,7 @@ func _resolve_tower_attack() -> void:
 			_play_tower_fire_sound()
 		"jellyfish_coil":
 			_fire_chain(target_node, damage, projectile_parent)
-			_play_unified_fx("fx_arc.png", target_node.global_position, 0.6)
+			_play_unified_fx("fx_arc.png", target_node.global_position, 64.0)
 			_play_tower_fire_sound()
 		"outsource_fish_office":
 			_spawn_rice_ball(target_node, damage)
@@ -473,10 +491,10 @@ func _resolve_tower_attack() -> void:
 					selected.append(helper_target)
 			_play_tower_fire_sound()
 		"anglerfish_lamp":
-			_play_unified_fx("projectile_light_beam.png", global_position + Vector2(0, -48), 0.5)
+			_play_unified_fx("projectile_light_beam.png", global_position + Vector2(0, -48), 88.0)
 			_play_tower_fire_sound()
 		"leftover_fridge":
-			_play_unified_fx("fx_frost.png", target_node.global_position, 0.75)
+			_play_unified_fx("fx_frost.png", target_node.global_position, 72.0)
 			_play_tower_fire_sound()
 		"distillation_tower":
 			_spawn_rice_ball(target_node, damage)
@@ -495,14 +513,14 @@ func _damage_multiplier() -> float:
 		damage_mult *= float(buff.get("damage_mult", 1.0))
 	return damage_mult
 
-func _play_unified_fx(texture_name: String, at: Vector2, scale_value: float = 1.0, duration: float = 0.35) -> void:
+func _play_unified_fx(texture_name: String, at: Vector2, long_edge_px: float, duration: float = 0.35) -> void:
 	var fx := Sprite2D.new()
 	var path := "res://assets/art/unified/shared/fx/" + texture_name
 	if not ResourceLoader.exists(path):
 		return
 	fx.texture = load(path)
 	fx.global_position = at
-	fx.scale = Vector2(scale_value, scale_value)
+	VisualEffects.fit_sprite(fx, long_edge_px)
 	_projectile_parent().add_child(fx)
 	var tween := fx.create_tween()
 	tween.tween_property(fx, "modulate:a", 0.0, duration)
@@ -535,10 +553,11 @@ func _load_spawn_point(asset: Dictionary) -> void:
 		var cell: Array = parsed.get("cell", [460, 560])
 		var spawn: Array = parsed.spawn_px
 		var anchor: Array = parsed.get("anchor_px", [cell[0] / 2, cell[1]])
-		projectile_spawn_local = Vector2(float(spawn[0]) - float(anchor[0]), float(spawn[1]) - float(anchor[1])) * _body_scale
+		projectile_spawn_local = Vector2(float(spawn[0]) - float(anchor[0]), float(spawn[1]) - float(anchor[1])) * (CHIBI_TARGET_HEIGHT / (_attack_body_height if _attack_body_height > 0 else float(cell[1]))) + Vector2(0, 32)
 
 func _fire_chain(first_target: Node2D, amount: float, projectile_parent: Node) -> void:
 	var hit_targets: Array[Node2D] = []
+	var arc_start := global_position + Vector2(0, -32)
 	var previous: Node2D = first_target
 	var chain_count: int = int(tower_data.get("chain_count", 0))
 	for i in range(chain_count):
@@ -546,8 +565,20 @@ func _fire_chain(first_target: Node2D, amount: float, projectile_parent: Node) -
 			break
 		hit_targets.append(previous)
 		previous.take_damage(amount)
-		var arc: Node2D = PerformanceOptimizer.acquire_rice_ball(projectile_parent)
-		arc.setup(global_position + Vector2(0, -10), previous, 0.0)
+		var arc := Line2D.new()
+		projectile_parent.add_child(arc)
+		var start := arc.to_local(arc_start)
+		var end := arc.to_local(previous.global_position)
+		var bend := start.direction_to(end).orthogonal() * 5.0
+		arc.points = PackedVector2Array([start, start.lerp(end, 0.4) + bend, start.lerp(end, 0.65) - bend, end])
+		arc.width = 3.0
+		arc.default_color = Color("9cecff")
+		arc.antialiased = true
+		var flash := arc.create_tween()
+		flash.tween_property(arc, "modulate:a", 0.0, 0.16)
+		flash.tween_callback(arc.queue_free)
+		arc_start = previous.global_position
+		amount *= float(tower_data.get("chain_falloff", 1.0))
 
 		var closest: Node2D = null
 		var closest_distance: float = INF
@@ -687,7 +718,7 @@ func _refresh_visuals() -> void:
 	_refresh_body()
 
 	if badge != null:
-		if _job_frames.size() >= 4:
+		if body.texture != chibi_texture:
 			# Job art already carries its own prop identity; the emoji badge would clutter it.
 			badge.visible = false
 		else:
@@ -700,7 +731,13 @@ func _refresh_body() -> void:
 	if body == null:
 		return
 	var asset: Dictionary = GameData.get_unified_tower_asset(tower_type)
-	_load_spawn_point(asset)
+	_attack_body_height = float(asset.get("attack_body_height", 0))
+	_throw_angles = asset.get("throw_angles", [])
+	if _throw_angles.is_empty():
+		_load_spawn_point(asset)
+	else:
+		# Raised rice ball on the current pitcher portrait, relative to its feet.
+		projectile_spawn_local = Vector2(-22, -40)
 	if badge_texture != null:
 		badge_texture.visible = false
 	var static_path := "res://assets/art/unified/" + str(asset.get("static", ""))
@@ -709,11 +746,11 @@ func _refresh_body() -> void:
 	_attack_frames.clear()
 	if ResourceLoader.exists(static_path):
 		_job_frames.append(load(static_path) as Texture2D)
-	if ResourceLoader.exists(attack_path):
+	if asset.has("attack") and ResourceLoader.exists(attack_path):
 		var sf := load(attack_path) as SpriteFrames
-		if sf != null and sf.has_animation("default"):
-			for i in range(sf.get_frame_count("default")):
-				_attack_frames.append(sf.get_frame_texture("default", i))
+		if sf != null and sf.has_animation("attack"):
+			for i in range(sf.get_frame_count("attack")):
+				_attack_frames.append(sf.get_frame_texture("attack", i))
 	if _job_frames.is_empty() and chibi_texture != null:
 		_job_frames.append(chibi_texture)
 	if _job_frames.is_empty():

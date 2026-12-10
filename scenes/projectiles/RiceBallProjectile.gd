@@ -9,7 +9,7 @@ func setup(start_pos: Vector2, target_node: Node2D, dmg: float, effect: String =
 	speed = 500
 	if sprite != null:
 		sprite.texture = load("res://assets/art/unified/shared/fx/projectile_rice.png")
-		sprite.scale = Vector2(0.45, 0.45)
+		VisualEffects.fit_sprite(sprite, 20.0)
 	pierce_count = 0
 	current_pierce = 0
 	burst_radius_px = 0.0
@@ -65,3 +65,5 @@ func set_pierce(count: int):
 
 func set_burst(radius_px: float) -> void:
 	burst_radius_px = max(0.0, radius_px)
+	sprite.texture = preload("res://assets/art/unified/shared/fx/projectile_puffer_mine.png")
+	VisualEffects.fit_sprite(sprite, 30.0)

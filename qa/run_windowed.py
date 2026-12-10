@@ -1,4 +1,4 @@
-"""Run the campaign playtest (or --placement) with fresh Godot user data on Windows."""
+"""Run a Godot playtest with fresh user data on Windows."""
 import argparse
 import os
 from pathlib import Path
@@ -11,12 +11,20 @@ import tempfile
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("engine", nargs="?", default=os.environ.get("GODOT", "godot"))
 parser.add_argument("--verbose", action="store_true", help="include engine shutdown and driver diagnostics")
-parser.add_argument("--placement", action="store_true", help="run the shorter headless placement checks")
+modes = parser.add_mutually_exclusive_group()
+for option, help_text in [
+    ("placement", "run the shorter headless placement checks"),
+    ("full-level", "play level one through victory and enter level two"),
+    ("defeat", "lose level one and restart it"),
+    ("combo", "run the windowed tower combination test"),
+]:
+    modes.add_argument(f"--{option}", dest="mode", action="store_const", const=option, help=help_text)
+parser.set_defaults(mode="playtest")
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 output = root / ".100x"
 output.mkdir(exist_ok=True)
-run = Path(tempfile.mkdtemp(prefix="placement-" if args.placement else "playtest-", dir=output))
+run = Path(tempfile.mkdtemp(prefix=f"{args.mode}-", dir=output))
 userdata = Path(os.environ["APPDATA"]) / run.name
 if userdata.exists():
     raise SystemExit(f"Test data directory already exists: {userdata}")
@@ -30,18 +38,25 @@ try:
     config = (root / "project.godot").read_text(encoding="utf-8")
     config = config.replace("[application]", f'[application]\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="{run.name}"', 1)
     (project / "project.godot").write_text(config, encoding="utf-8")
-    display = ["--headless"] if args.placement else ["--windowed", "--resolution", "1280x720"]
-    scene = "placement_check" if args.placement else "visual_capture"
+    display = ["--headless"] if args.mode == "placement" else ["--windowed", "--resolution", "1280x720"]
+    scene, marker = {
+        "placement": ("placement_check", "PLACEMENT_CHECK failures=0"),
+        "playtest": ("visual_capture", "PLAYTEST PASS"),
+        "full-level": ("full_match", "FULL MATCH PASS victory"),
+        "defeat": ("full_match", "FULL MATCH PASS defeat"),
+        "combo": ("combo_fx", "COMBO PASS"),
+    }[args.mode]
     command = [args.engine, "--path", project, *display, "--audio-driver", "Dummy",
                "--log-file", run / "engine.log", f"res://qa/{scene}.tscn"]
+    if scene == "full_match":
+        command.extend(["--fixed-fps", "60"])
     if args.verbose:
         command.append("--verbose")
     console = run / "console.log"
     with console.open("w", encoding="utf-8") as log:
-        result = subprocess.run(command, env={**os.environ, "PLAYTEST_OUTPUT": str(run)},
-                                stdout=log, stderr=subprocess.STDOUT, timeout=160)
+        result = subprocess.run(command, env={**os.environ, "PLAYTEST_OUTPUT": str(run), "PLAYTEST_MODE": args.mode},
+                                stdout=log, stderr=subprocess.STDOUT, timeout=320 if scene == "full_match" else 160)
     text = console.read_text(encoding="utf-8", errors="replace")
-    marker = "PLACEMENT_CHECK failures=0" if args.placement else "PLAYTEST PASS"
     if result.returncode or marker not in text.splitlines() or re.search(r"^\s*(?:SCRIPT )?ERROR:", text, re.M):
         raise SystemExit(f"Playtest failed. See {console}")
     print(marker)

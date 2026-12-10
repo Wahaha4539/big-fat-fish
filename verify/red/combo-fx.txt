@@ -1,0 +1,3 @@
+FAIL visible lightning segments: 0/3
+FAIL mine art: res://assets/art/unified/shared/fx/projectile_rice.png
+FAIL actual attack frames loaded

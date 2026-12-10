@@ -17,3 +17,15 @@ ts	id	event	commit	hash	note	result
 2026-12-10T00:38:28Z	battle-input	run	b66801f	9eabf2888eb93596	exit 0, 67.1 s	holds
 2026-12-10T00:39:35Z	slot-owner	sync	b66801f	171ccddc6b9cd6b9	Defeat closes active wave; unchanged placement behavior passed.	holds
 2026-12-10T00:39:36Z	battle-input	sync	b66801f	9eabf2888eb93596	Final defeat guard leaves the 60-second tutorial/campaign run passing.	holds
+2026-12-10T01:03:26Z	combo-fx	add	2d69982	e899aafb24f92265	Chef copies only its strongest eligible neighbor, visible chain segments correspond to hits, mine art is distinct and attack frames preserve height.	unchecked
+2026-12-10T01:03:27Z	combo-fx	run	2d69982	e899aafb24f92265	exit 0, 4.2 s	holds
+2026-12-10T01:08:14Z	slot-owner	run	2d69982	7f041db6083e4292	exit 0, 3.9 s	holds
+2026-12-10T01:08:19Z	slot-owner	sync	2d69982	7f041db6083e4292	Game end now freezes combat. Isolated placement flow still passed.	holds
+2026-12-10T01:08:19Z	combo-fx	run	2d69982	de19bdd01628a12d	exit 0, 6.9 s	holds
+2026-12-10T01:08:28Z	combo-fx	sync	2d69982	de19bdd01628a12d	Updated single-portrait five-pose throw and checked actual render frames for all ten towers.	holds
+2026-12-10T01:09:07Z	combo-fx	run	2d69982	28ba844db184667e	exit 0, 9.7 s	holds
+2026-12-10T01:09:17Z	combo-fx	sync	2d69982	28ba844db184667e	Reviewed four padded attack sheets and normalized rendered body height to their opaque starting pose.	holds
+2026-12-10T01:08:28Z	battle-input	run	2d69982	ff32ae91df45592a	exit 0, 67.7 s	holds
+2026-12-10T01:09:36Z	battle-input	sync	2d69982	ff32ae91df45592a	Retested event-driven placement and wave settlement with new attack timing.	holds
+2026-12-10T01:11:43Z	combo-fx	run	2d69982	ecebce527e500ae0	exit 0, 4.7 s	holds
+2026-12-10T01:11:48Z	combo-fx	sync	2d69982	ecebce527e500ae0	Idle loops use current art, and transitions on target loss and attack completion passed on all ten towers.	holds

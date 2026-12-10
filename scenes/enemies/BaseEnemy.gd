@@ -389,7 +389,7 @@ func _resolve_enemy_attack() -> void:
         _eel_consume_rice()
     if enemy_type == "boss_5" and _phase_two and attack_target.has_method("apply_confusion"):
         attack_target.apply_confusion(3.0)
-    _play_attack_fx("fx_slash.png", attack_target.global_position, 0.8, 0.22)
+    _play_attack_fx("fx_slash.png", attack_target.global_position, 56.0, 0.22)
 
 func _spawn_enemy_projectile(target_node: Node2D) -> void:
     var projectile: Node2D = ENEMY_PROJECTILE_SCENE.instantiate()
@@ -405,14 +405,14 @@ func _projectile_parent() -> Node:
             return container
     return get_parent()
 
-func _play_attack_fx(texture_name: String, at: Vector2, scale_value: float = 1.0, duration: float = 0.3) -> void:
+func _play_attack_fx(texture_name: String, at: Vector2, long_edge_px: float, duration: float = 0.3) -> void:
     var path: String = FX_DIR + texture_name
     if not ResourceLoader.exists(path):
         return
     var fx := Sprite2D.new()
     fx.texture = load(path)
     fx.global_position = at
-    fx.scale = Vector2(scale_value, scale_value)
+    VisualEffects.fit_sprite(fx, long_edge_px)
     _projectile_parent().add_child(fx)
     var tween := fx.create_tween()
     tween.tween_property(fx, "modulate:a", 0.0, duration)
@@ -491,7 +491,7 @@ func _mold_king_spoil() -> void:
         blob.path_points = path_points.duplicate()
         blob.path_index = path_index
         blob.position = _project_onto_segment(position, blob.path_points, blob.path_index)
-    _play_attack_fx("fx_splash.png", global_position, 0.9, 0.35)
+    _play_attack_fx("fx_splash.png", global_position, 80.0, 0.35)
 
 func _contractor_hire_away() -> void:
     # Outsourcing Contractor: hires away the helper fish of up to 2
@@ -506,7 +506,7 @@ func _contractor_hire_away() -> void:
         if offices[i].has_method("apply_helpers_away"):
             offices[i].apply_helpers_away(15.0)
     if count > 0:
-        _play_attack_fx("fx_hit_star.png", global_position, 0.9, 0.3)
+        _play_attack_fx("fx_hit_star.png", global_position, 40.0, 0.3)
 
 func _use_special_ability():
     match enemy_data.get("special", ""):
@@ -561,7 +561,7 @@ func _check_phase_change() -> void:
         attack_damage = 12.0
         attack_interval = 2.0
         attack_cooldown = min(attack_cooldown, 1.0)
-        _play_attack_fx("fx_splash.png", global_position, 0.7, 0.35)
+        _play_attack_fx("fx_splash.png", global_position, 60.0, 0.35)
     if enemy_type == "boss_1" and not _phase_two and current_hp <= max_hp * 0.5:
         # Magic Mirror phase 2: melee stops, glass shards every 4s instead.
         _phase_two = true
@@ -569,14 +569,14 @@ func _check_phase_change() -> void:
         attack_active = false
         attack_target = null
         _shard_timer = 2.0
-        _play_attack_fx("fx_splash.png", global_position, 0.7, 0.35)
+        _play_attack_fx("fx_splash.png", global_position, 60.0, 0.35)
     if enemy_type == "boss_5" and not _phase_two and current_hp <= max_hp * 0.5:
         # Kraken phase 2: ink blast, heavier hits plus confusion.
         _phase_two = true
         attack_damage = 20.0
         attack_interval = 5.0
         attack_cooldown = min(attack_cooldown, 1.0)
-        _play_attack_fx("fx_splash.png", global_position, 0.9, 0.35)
+        _play_attack_fx("fx_splash.png", global_position, 80.0, 0.35)
 
 func _incoming_damage_factor() -> float:
     if enemy_data.get("special", "") == "armored":

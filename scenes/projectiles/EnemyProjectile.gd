@@ -22,7 +22,7 @@ func setup(start_pos: Vector2, target_node: Node2D, dmg: float, texture_name: St
     var path: String = FX_DIR + texture_name
     if sprite != null and not texture_name.is_empty() and ResourceLoader.exists(path):
         sprite.texture = load(path)
-        sprite.scale = Vector2(0.5, 0.5)
+        VisualEffects.fit_sprite(sprite, 24.0)
 
 func _process(delta: float) -> void:
     if target == null or not is_instance_valid(target):
@@ -46,7 +46,7 @@ func _play_hit_fx() -> void:
     var fx := Sprite2D.new()
     fx.texture = load(path)
     fx.global_position = global_position
-    fx.scale = Vector2(0.55, 0.55)
+    VisualEffects.fit_sprite(fx, 40.0)
     var parent := get_parent()
     if parent == null:
         return

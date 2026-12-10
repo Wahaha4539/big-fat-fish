@@ -3,14 +3,14 @@ extends Node
 class_name GameData
 
 const UNIFIED_TOWER_ASSETS := {
-	"rice_ball_launcher": {"static": "ch1/towers/tower_pitcher.png", "attack": "ch1/anim/pitcher_attack/anim.tres"},
-	"iron_basin_gong": {"static": "ch1/towers/tower_gong.png", "attack": "ch1/anim/tower_gong_attack/anim.tres"},
-	"rice_cooker_turret": {"static": "ch1/towers/tower_cooker.png", "attack": "ch1/anim/tower_cooker_attack/anim.tres"},
-	"pufferfish_mine": {"static": "ch1/towers/tower_mine.png", "attack": "ch1/anim/tower_mine_attack/anim.tres"},
+	"rice_ball_launcher": {"static": "ch1/towers/tower_pitcher.png", "throw_angles": [0.0, -9.0, -15.0, 12.0, 5.0]},
+	"iron_basin_gong": {"static": "ch1/towers/tower_gong.png", "attack": "ch1/anim/tower_gong_attack/anim.tres", "attack_body_height": 632},
+	"rice_cooker_turret": {"static": "ch1/towers/tower_cooker.png", "attack": "ch1/anim/tower_cooker_attack/anim.tres", "attack_body_height": 640},
+	"pufferfish_mine": {"static": "ch1/towers/tower_mine.png", "attack": "ch1/anim/tower_mine_attack/anim.tres", "attack_body_height": 640},
 	"jellyfish_coil": {"static": "ch1/towers/tower_jellyfish.png", "attack": "ch1/anim/tower_jellyfish_attack/anim.tres"},
 	"leftover_fridge": {"static": "ch1/towers/tower_fridge.png", "attack": "ch1/anim/tower_fridge_attack/anim.tres"},
 	"outsource_fish_office": {"static": "ch1/towers/tower_office.png", "attack": "ch1/anim/tower_office_attack/anim.tres"},
-	"anglerfish_lamp": {"static": "ch1/towers/tower_lamp.png", "attack": "ch1/anim/tower_lamp_attack/anim.tres"},
+	"anglerfish_lamp": {"static": "ch1/towers/tower_lamp.png", "attack": "ch1/anim/tower_lamp_attack/anim.tres", "attack_body_height": 638},
 	"bait_rice_bowl": {"static": "ch1/towers/tower_bait.png", "attack": "ch1/anim/tower_bait_attack/anim.tres"},
 	"distillation_tower": {"static": "ch1/towers/tower_chef.png", "attack": "ch1/anim/tower_chef_attack/anim.tres"}
 }
