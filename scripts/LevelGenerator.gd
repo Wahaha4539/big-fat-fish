@@ -31,7 +31,7 @@ static func generate_level_data(level: int) -> Dictionary:
 		"chapter": chapter,
 		"level_in_chapter": level_in_chapter,
 		"starting_rice": GameBalance.get_starting_rice(chapter, level_in_chapter),
-		"bowls": 25 if is_boss_level else 20,
+		"bowls": GameBalance.starting_bowls(level),
 		"waves": _wave_count(chapter, level_in_chapter, is_boss_level),
 		"is_boss_level": is_boss_level
 	}

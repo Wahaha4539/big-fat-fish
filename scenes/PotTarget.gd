@@ -7,7 +7,8 @@ signal defeated
 var max_hp: int = 20
 var current_hp: int = 20
 var shared_pot: PotTarget = null
-@onready var sprite: Sprite2D = $Sprite
+@onready var rice: Sprite2D = $Sprite/Rice
+@onready var remaining: Label = $Remaining
 
 func setup(hp: int) -> void:
 	max_hp = max(hp, 1)
@@ -46,13 +47,7 @@ func take_leak_damage(amount: int) -> void:
 		defeated.emit()
 
 func _update_visual() -> void:
-	if sprite == null:
-		return
-	var ratio := float(current_hp) / float(max(max_hp, 1))
-	var path := "res://assets/art/unified/shared/ui/pot/pot_full.png"
-	if ratio <= 0.25:
-		path = "res://assets/art/unified/shared/ui/pot/pot_low.png"
-	elif ratio <= 0.5:
-		path = "res://assets/art/unified/shared/ui/pot/pot_half.png"
-	if ResourceLoader.exists(path):
-		sprite.texture = load(path)
+	var fraction := float(current_hp) / max_hp
+	rice.visible = current_hp > 0
+	rice.scale = Vector2(lerpf(0.55, 1.0, fraction), fraction)
+	remaining.text = "锅中 %d/%d 碗" % [current_hp, max_hp]

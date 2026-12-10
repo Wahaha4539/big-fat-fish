@@ -16,6 +16,7 @@ for option, help_text in [
     ("placement", "run the shorter headless placement checks"),
     ("full-level", "play level one through victory and enter level two"),
     ("defeat", "lose level one and restart it"),
+    ("pot", "check rice depletion and linked cookers across all six chapters"),
     ("combo", "run the windowed tower combination test"),
 ]:
     modes.add_argument(f"--{option}", dest="mode", action="store_const", const=option, help=help_text)
@@ -32,7 +33,7 @@ project = run / "project"
 project.mkdir()
 print(run, flush=True)
 try:
-    for name in (".godot", "assets", "audio", "scenes", "scripts", "qa"):
+    for name in (".godot", "assets", "audio", "scenes", "scripts", "qa", "tools"):
         subprocess.run(["cmd", "/c", "mklink", "/J", project / name, root / name],
                        check=True, stdout=subprocess.DEVNULL)
     config = (root / "project.godot").read_text(encoding="utf-8")
@@ -44,10 +45,11 @@ try:
         "playtest": ("visual_capture", "PLAYTEST PASS"),
         "full-level": ("full_match", "FULL MATCH PASS victory"),
         "defeat": ("full_match", "FULL MATCH PASS defeat"),
+        "pot": ("pot_check", "POT_RESULT=PASS"),
         "combo": ("combo_fx", "COMBO PASS"),
     }[args.mode]
     command = [args.engine, "--path", project, *display, "--audio-driver", "Dummy",
-               "--log-file", run / "engine.log", f"res://qa/{scene}.tscn"]
+               "--log-file", run / "engine.log", f"res://{'tools' if args.mode == 'pot' else 'qa'}/{scene}.tscn"]
     if scene == "full_match":
         command.extend(["--fixed-fps", "60"])
     if args.verbose:

@@ -178,7 +178,6 @@ func _ready() -> void:
 	_configure_big_button(tutorial_next_button)
 
 	bowls_progress.show_percentage = false
-	bowls_progress.max_value = 20.0
 
 	var wave_now: int = Global.current_wave if Global.current_wave > 0 else 1
 	_on_rice_changed(Global.rice)
@@ -303,16 +302,15 @@ func _refresh_ability_affordability() -> void:
 		var cost: int = int(data.get("cost", 0))
 		button.modulate = Color(1, 1, 1, 1) if Global.rice >= cost else ABILITY_DIM_MODULATE
 
-var _max_bowls: int = 20
+@onready var _max_bowls := GameBalance.starting_bowls(Global.current_level)
 
 func _on_bowls_changed(bowls: int) -> void:
 	var shown: int = max(0, bowls)
-	_max_bowls = max(_max_bowls, bowls)
 	bowls_label.text = "%d/%d" % [shown, _max_bowls]
 	bowls_progress.max_value = float(_max_bowls)
 	bowls_progress.value = float(shown)
 
-	var ratio: float = clamp(float(shown) / 20.0, 0.0, 1.0)
+	var ratio: float = clamp(float(shown) / _max_bowls, 0.0, 1.0)
 	var fill_color := Color(0.36, 0.82, 0.55, 1.0)
 	if ratio <= 0.25:
 		fill_color = Color(0.93, 0.35, 0.32, 1.0)

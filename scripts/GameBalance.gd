@@ -2,6 +2,12 @@ extends Node
 
 class_name GameBalance
 
+const NORMAL_BOWLS := 3
+const BOSS_BOWLS := 5
+
+static func starting_bowls(level: int) -> int:
+    return BOSS_BOWLS if level > 0 and level % 8 == 0 else NORMAL_BOWLS
+
 # Helper: ceiling division for integers
 static func ceili(value: float) -> int:
     return int(ceil(value))
@@ -66,10 +72,10 @@ static func get_scaled_speed(base_speed: float, chapter: int) -> float:
     return base_speed * pow(1.03, chapter - 1)
 
 # Star calculation
-static func calculate_stars(bowls_left: int) -> int:
-    if bowls_left >= 18:
+static func calculate_stars(bowls_left: int, capacity: int) -> int:
+    if bowls_left * 10 >= capacity * 9:
         return 3
-    elif bowls_left >= 10:
+    elif bowls_left * 2 >= capacity:
         return 2
     elif bowls_left >= 1:
         return 1

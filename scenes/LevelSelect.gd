@@ -63,7 +63,6 @@ func _on_level_selected(level: int) -> void:
 	Global.current_level = level
 	Global.current_wave = 1
 	Global.rice = GameBalance.get_starting_rice(Global.get_level_chapter(level), Global.get_level_in_chapter(level))
-	Global.bowls = 20
 	Global.leftover_batches.clear()
 	get_tree().change_scene_to_file("res://scenes/Game.tscn")
 

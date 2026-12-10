@@ -1,7 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/PotTarget.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/shared/ContactShadow.tscn" id="2"]
+
+[ext_resource type="Texture2D" path="res://assets/art/unified/shared/ui/pot/cooker_empty.png" id="3_body"]
+[ext_resource type="Texture2D" path="res://assets/art/unified/shared/ui/pot/cooked_rice.png" id="4_rice"]
 
 [node name="PotTarget" type="Node2D"]
 script = ExtResource("1")
@@ -10,4 +13,23 @@ script = ExtResource("1")
 ellipse_size = Vector2(55, 20)
 
 [node name="Sprite" type="Sprite2D" parent="."]
-scale = Vector2(0.42, 0.42)
+texture = ExtResource("3_body")
+scale = Vector2(0.54, 0.54)
+
+[node name="Rice" type="Sprite2D" parent="Sprite"]
+position = Vector2(-37, -23)
+texture = ExtResource("4_rice")
+centered = false
+offset = Vector2(-74.5, -84)
+
+[node name="Remaining" type="Label" parent="."]
+offset_left = -90.0
+offset_top = -97.0
+offset_right = 70.0
+offset_bottom = -66.0
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.97, 0.84, 1)
+theme_override_colors/font_outline_color = Color(0.23, 0.12, 0.05, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 23

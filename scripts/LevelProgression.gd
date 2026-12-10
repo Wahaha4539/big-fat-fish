@@ -15,7 +15,7 @@ static func unlock_next_level(current_level: int):
     return false
 
 static func award_stars(level: int, bowls_left: int):
-    var stars = GameBalance.calculate_stars(bowls_left)
+    var stars = GameBalance.calculate_stars(bowls_left, GameBalance.starting_bowls(level))
     var current_stars = Global.stars.get(level, 0)
     
     if stars > current_stars:

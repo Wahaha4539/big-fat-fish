@@ -63,7 +63,7 @@ func play() -> void:
 	if not check(waves_cleared == range(1, expected_waves + 1), "all completed waves settled once"): return
 	var save := ConfigFile.new()
 	if not check(save.load(Global.SAVE_PATH) == OK, "read isolated progress"): return
-	var stars := GameBalance.calculate_stars(Global.bowls)
+	var stars := GameBalance.calculate_stars(Global.bowls, game.get_node("PotTarget").max_hp)
 	if not check((stars > 0) == win and save.get_value("stars", "level_1", 0) == stars and save.get_value("player", "meal_tickets", 0) == stars and save.get_value("progress", "level_2", false) == win, "saved stars=%d tickets=%d next unlocked=%s" % [stars, Global.meal_tickets, win]): return
 	if win and not check(screen.stars_earned == stars, "screen shows earned stars"): return
 	var before := match_state(game)

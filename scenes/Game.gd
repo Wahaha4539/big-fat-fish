@@ -147,9 +147,9 @@ func _on_wave_completed() -> void:
 		_victory()
 
 func _on_enemy_leaked(enemy_data: Dictionary) -> void:
-	Global.set_bowls(maxi(0, Global.bowls - int(enemy_data.get("leak", 1))))
-	if Global.bowls <= 5 and Global.bowls > 0:
-		hud.show_dialogue("只剩 %d 个碗了！小心！" % Global.bowls)
+	$PotTarget.take_leak_damage(int(enemy_data.get("leak", 1)))
+	if Global.bowls == 1:
+		hud.show_dialogue("只剩最后一碗饭了！小心！")
 	if Global.bowls <= 0:
 		_defeat()
 
@@ -165,11 +165,7 @@ func _exit_tree() -> void:
 
 func _victory() -> void:
 	_finish_match(hud.victory_screen)
-	var stars: int = 1
-	if Global.bowls >= 10:
-		stars = 2
-	if Global.bowls >= 18:
-		stars = 3
+	var stars := GameBalance.calculate_stars(Global.bowls, $PotTarget.max_hp)
 
 	# 剩饭跨关结算（经济任务书第 4 节）：Boss 关清空，其余关结转（上限 40）。
 	if Global.current_level % 8 == 0:

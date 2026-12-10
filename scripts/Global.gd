@@ -11,7 +11,7 @@ signal ability_used(ability_id: String)
 var current_level: int = 1
 var current_wave: int = 1
 var rice: int = 150
-var bowls: int = 20
+var bowls: int = GameBalance.NORMAL_BOWLS
 var game_paused: bool = false
 var game_speed: float = 1.0
 var is_in_game: bool = false
