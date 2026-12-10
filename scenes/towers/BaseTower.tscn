@@ -41,9 +41,6 @@ expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
-wait_time = 1.0
-autostart = false
-
 [node name="TargetDetector" type="Area2D" parent="."]
 monitoring = true
 monitorable = false

@@ -1,0 +1,3 @@
+FAIL CHECK slot_occupied: FAIL
+FAIL CHECK occupied_slot_refused: FAIL
+FAIL CHECK replace_after_sell: FAIL

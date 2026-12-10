@@ -55,7 +55,6 @@ static var _frame_cache: Dictionary = {}
 @onready var body: Sprite2D = $Body
 @onready var badge: Label = $Badge
 @onready var range_circle: Node2D = $RangeCircle
-@onready var fire_timer: Timer = $FireTimer
 @onready var target_detector: Area2D = $TargetDetector
 @onready var target_shape: CollisionShape2D = $TargetDetector/CollisionShape2D
 

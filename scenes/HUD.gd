@@ -670,7 +670,7 @@ func _input(event: InputEvent) -> void:
 	if get_viewport().gui_get_hovered_control() != null:
 		return
 
-	var pos: Vector2 = get_global_mouse_position()
+	var pos: Vector2 = get_canvas_transform().affine_inverse() * mb.position
 	if pending_tower != "":
 		_try_place_tower(pos)
 		return

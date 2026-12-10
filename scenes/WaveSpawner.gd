@@ -8,6 +8,9 @@ var spawn_index: int = 0
 var is_spawning: bool = false
 var lane_cursor: int = 0
 
+func _ready() -> void:
+    spawn_timer.timeout.connect(_spawn_next_enemy)
+
 func start_spawn(wave_data: Dictionary):
     current_wave_data = wave_data
     enemies_to_spawn = []
@@ -25,10 +28,11 @@ func start_spawn(wave_data: Dictionary):
     _spawn_next_enemy()
 
 func _spawn_next_enemy():
+    if Global.game_paused:
+        return
     if spawn_index >= enemies_to_spawn.size():
         is_spawning = false
         spawn_timer.stop()
-        get_parent()._on_wave_completed()
         return
     
     var enemy_type = enemies_to_spawn[spawn_index]
@@ -56,6 +60,3 @@ func _spawn_next_enemy():
 
 func _convert_path_to_pixels(path: Array) -> Array:
     return path.duplicate()
-
-func _on_spawn_timer_timeout():
-    _spawn_next_enemy()

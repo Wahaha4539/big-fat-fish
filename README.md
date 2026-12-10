@@ -68,6 +68,22 @@ A tower defense game built with Godot 4.x GDScript.
 3. Open the project.godot file in Godot
 4. Run the MainMenu scene
 
+## Windows campaign smoke test
+
+Open the project in Godot 4.7 to import its assets first. With Python 3.8+
+installed, set `GODOT` to the engine executable (or put `godot` on PATH):
+
+```powershell
+python qa/run_windowed.py --placement
+python qa/run_windowed.py
+```
+
+The first command checks tower placement, costs and refunds. The second opens
+a muted window and sends mouse events through the menu, tutorial and first
+wave. Both use temporary save data. Logs and screenshots stay in the printed
+`.100x` run directory; success prints `PLACEMENT_CHECK failures=0` or
+`PLAYTEST PASS`.
+
 ## Building
 
 The game can be exported to:

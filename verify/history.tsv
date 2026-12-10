@@ -1,0 +1,15 @@
+ts	id	event	commit	hash	note	result
+2026-12-10T00:24:55Z	waived-scenes-towers-basetower-gd	waive	c91d492		Removed unused onready node binding only; combat behavior exercised by game playtest.	waived
+2026-12-10T00:28:30Z	waived-scenes-hud-tscn	waive	c91d492		Scene layout and unused timer property cleanup; these declarations contain no gameplay logic.	waived
+2026-12-10T00:28:30Z	waived-scenes-pausemenu-tscn	waive	c91d492		Scene layout and unused timer property cleanup; these declarations contain no gameplay logic.	waived
+2026-12-10T00:28:30Z	waived-scenes-towers-basetower-tscn	waive	c91d492		Scene layout and unused timer property cleanup; these declarations contain no gameplay logic.	waived
+2026-12-10T00:30:39Z	slot-owner	add	c91d492	ebdf8f1687ee66af	An occupied slot refuses a second tower until the first is sold.	unchecked
+2026-12-10T00:30:56Z	slot-owner	amend	c91d492	ebdf8f1687ee66af	was {"property":"An occupied slot refuses a second tower until the first is sold.","covers":"scenes/Game.gd,scenes/Map.gd","command":"python qa/run_windowed.py --placement godot","level":"sampled"} evidence: qa/run_windowed.py resolves engine on PATH or via GODOT	unchecked
+2026-12-10T00:32:38Z	slot-owner	run	c91d492	560098e568c9b1f0	exit 0, 3.2 s	holds
+2026-12-10T00:32:54Z	slot-owner	sync	c91d492	560098e568c9b1f0	Reviewed Game wave completion change. Placement inputs and occupation unchanged, private-profile regression passes.	holds
+2026-12-10T00:32:54Z	battle-input	add	c91d492	b305d0b84e3a52b8	Campaign clicks place a tower at the event location, start the first wave and deliver tower damage.	unchecked
+2026-12-10T00:33:03Z	battle-input	run	c91d492	011732f77b3591fb	exit 0, 65 s	holds
+2026-12-10T00:34:29Z	battle-input	sync	c91d492	011732f77b3591fb	Reviewed timeout connection, pause guard and settlement after the active registry empties; window playtest reached wave 2.	holds
+2026-12-10T00:35:26Z	waived-qa-run-windowed-py	waive	c91d492		Test runner and checks exercise production behavior. Red and green logs retained for placement and campaign clicks.	waived
+2026-12-10T00:35:26Z	waived-qa-placement-check-gd	waive	c91d492		Test runner and checks exercise production behavior. Red and green logs retained for placement and campaign clicks.	waived
+2026-12-10T00:35:26Z	waived-qa-visual-capture-gd	waive	c91d492		Test runner and checks exercise production behavior. Red and green logs retained for placement and campaign clicks.	waived

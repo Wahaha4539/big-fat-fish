@@ -51,15 +51,19 @@ func _ready() -> void:
 		var tower: Node2D = scene.towers[0]
 		_check("tower_on_slot", tower.position.distance_to(slot_pos) < 1.0, str(tower.position))
 		_check("slot_occupied", map.get_slot_owner(slot_id) == tower)
-		_check("rice_deducted", Global.rice < rice_before, "rice=%d" % Global.rice)
+		var cost: int = GameData.get_tower_data("rice_ball_launcher").cost
+		_check("rice_deducted", Global.rice == rice_before - cost, "rice=%d cost=%d" % [Global.rice, cost])
 
 		# Occupied slot must refuse a second tower.
+		var paid_balance: int = Global.rice
 		hud.set("pending_tower", "iron_basin_gong")
 		hud._try_place_tower(slot_pos)
-		_check("occupied_slot_refused", scene.towers.size() == 1)
+		_check("occupied_slot_refused", scene.towers.size() == 1 and map.get_slot_owner(slot_id) == tower)
+		_check("occupied_slot_no_charge", Global.rice == paid_balance, "rice=%d" % Global.rice)
 
-		# Selling frees the slot again.
+		# Selling frees the slot and returns 70% of the purchase cost, rounded down.
 		scene.sell_tower(tower)
+		_check("sale_refund", Global.rice == paid_balance + floori(0.7 * cost), "refund=%d" % (Global.rice - paid_balance))
 		_check("slot_freed_on_sell", map.get_slot_owner(slot_id) == null)
 		hud.set("pending_tower", "iron_basin_gong")
 		hud._try_place_tower(slot_pos)

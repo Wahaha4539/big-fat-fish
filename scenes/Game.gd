@@ -95,6 +95,8 @@ func _sfx(name: String) -> void:
 func _process(delta: float) -> void:
 	if Global.game_paused:
 		return
+	if wave_in_progress and not wave_spawner.is_spawning and PerformanceOptimizer.get_active_enemies().is_empty():
+		_on_wave_completed()
 	for i in range(projectiles.size() - 1, -1, -1):
 		var p = projectiles[i]
 		if p == null or not is_instance_valid(p) or p.should_remove:
@@ -214,7 +216,7 @@ func _on_next_wave_requested() -> void:
 		_start_wave(1)
 		hud.notify_wave_started()
 		return
-	if not wave_in_progress:
+	if not Global.game_paused and not wave_in_progress and Global.current_wave < GameData.get_wave_count(Global.current_level):
 		var bonus: int = GameBalance.get_early_call_bonus(Global.current_wave)
 		Global.set_rice(Global.rice + bonus)
 		_start_wave(Global.current_wave + 1)
