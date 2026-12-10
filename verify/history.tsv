@@ -13,3 +13,7 @@ ts	id	event	commit	hash	note	result
 2026-12-10T00:35:26Z	waived-qa-run-windowed-py	waive	c91d492		Test runner and checks exercise production behavior. Red and green logs retained for placement and campaign clicks.	waived
 2026-12-10T00:35:26Z	waived-qa-placement-check-gd	waive	c91d492		Test runner and checks exercise production behavior. Red and green logs retained for placement and campaign clicks.	waived
 2026-12-10T00:35:26Z	waived-qa-visual-capture-gd	waive	c91d492		Test runner and checks exercise production behavior. Red and green logs retained for placement and campaign clicks.	waived
+2026-12-10T00:38:24Z	slot-owner	run	b66801f	171ccddc6b9cd6b9	exit 0, 3.3 s	holds
+2026-12-10T00:38:28Z	battle-input	run	b66801f	9eabf2888eb93596	exit 0, 67.1 s	holds
+2026-12-10T00:39:35Z	slot-owner	sync	b66801f	171ccddc6b9cd6b9	Defeat closes active wave; unchanged placement behavior passed.	holds
+2026-12-10T00:39:36Z	battle-input	sync	b66801f	9eabf2888eb93596	Final defeat guard leaves the 60-second tutorial/campaign run passing.	holds

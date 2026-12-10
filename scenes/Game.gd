@@ -175,6 +175,7 @@ func _victory() -> void:
 	hud.show_dialogue("能去你家吃饭吗？就一碗。")
 
 func _defeat() -> void:
+	wave_in_progress = false
 	Global.game_paused = true
 	hud.show_defeat()
 	hud.show_dialogue("好像吃多了……")
@@ -216,7 +217,7 @@ func _on_next_wave_requested() -> void:
 		_start_wave(1)
 		hud.notify_wave_started()
 		return
-	if not Global.game_paused and not wave_in_progress and Global.current_wave < GameData.get_wave_count(Global.current_level):
+	if not Global.game_paused and Global.bowls > 0 and not wave_in_progress and Global.current_wave < GameData.get_wave_count(Global.current_level):
 		var bonus: int = GameBalance.get_early_call_bonus(Global.current_wave)
 		Global.set_rice(Global.rice + bonus)
 		_start_wave(Global.current_wave + 1)
