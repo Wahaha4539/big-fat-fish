@@ -24,7 +24,6 @@ var projectiles: Array = []
 var wave_in_progress: bool = false
 var leftover_timer: Timer = Timer.new()
 var game_speed: float = 1.0
-var _tutorial_wave_started: bool = false
 var _tutorial_pending_first_wave: bool = false
 
 func _ready() -> void:
@@ -58,9 +57,9 @@ func _ready() -> void:
 
 	map.generate_map(Global.current_level)
 	_place_pots(int(level_data["bowls"]))
-	if Global.current_level == 1 and not hud.is_tutorial_done():
+	if Global.current_level == 1 and not hud.is_tutorial_done() and not Global.unlocked_levels.get(2, false):
 		_tutorial_pending_first_wave = true
-		hud.start_tutorial(true)
+		hud.start_tutorial()
 	else:
 		_start_wave(1)
 	_play_music("gameplay")
@@ -78,11 +77,9 @@ func _place_pots(bowls: int) -> void:
 			extra_pot.setup_linked(pot_node)
 
 func _on_tutorial_finished() -> void:
-	_tutorial_pending_first_wave = false
-	if _tutorial_wave_started:
-		return
-	_tutorial_wave_started = true
-	_start_wave(1)
+	if _tutorial_pending_first_wave:
+		_tutorial_pending_first_wave = false
+		_start_wave(1)
 
 func _play_music(track: String) -> void:
 	if has_node("/root/AudioManager"):
@@ -142,6 +139,7 @@ func _on_wave_completed() -> void:
 
 	hud.update_wave_info(Global.current_wave, true)
 	hud.show_dialogue("这波守住了！+%d 米" % income)
+	hud.notify_wave_cleared()
 
 	if Global.current_wave >= GameData.get_wave_count(Global.current_level):
 		_victory()
@@ -218,8 +216,9 @@ func _on_ability_used(ability_id: String, target_position: Vector2) -> void:
 
 func _on_next_wave_requested() -> void:
 	if _tutorial_pending_first_wave:
+		if Global.game_paused or hud.next_wave_button.disabled:
+			return
 		_tutorial_pending_first_wave = false
-		_tutorial_wave_started = true
 		_start_wave(1)
 		hud.notify_wave_started()
 		return

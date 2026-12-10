@@ -5,15 +5,8 @@ signal next_wave_requested()
 signal pause_requested()
 signal tutorial_finished()
 
-const TUTORIAL_STEPS: Array[Dictionary] = [
-	{"title": "守住饭锅！", "body": "敌人会沿着这条路来抢饭锅，守住它！", "target": "road", "finger": "up"},
-	{"title": "米和碗", "body": "这是米和碗：米用来建塔，碗没了就输了。", "target": "resources", "finger": "up"},
-	{"title": "选一座塔", "body": "点一下「饭团投手」，先选一座塔。", "target": "rice_button", "finger": "down"},
-	{"title": "把塔放下", "body": "再点这块亮起来的槽位，把塔放下。", "target": "slot", "finger": "down"},
-	{"title": "开波！", "body": "点「下一波」，让第一波敌人出发！", "target": "next_wave", "finger": "up"},
-	{"title": "技能救场", "body": "技能在这里：点一个技能，再点目标就能放。", "target": "abilities", "finger": "down"},
-	{"title": "准备开饭", "body": "守住 8 波就赢啦，祝开饭顺利！", "target": "none", "finger": "none"}
-]
+enum Lesson { PICK, PLACE, LAUNCH, FIGHT }
+const FIRST_TOWER := "jellyfish_coil"
 const TUTORIAL_SAVE_PATH: String = "user://tutorial_done.cfg"
 
 const DESIGN_SIZE := Vector2(1920.0, 1080.0)
@@ -128,7 +121,6 @@ var pending_tower: String = ""
 var eat_used: bool = false
 var _dialogue_token: int = 0
 var _tutorial_active: bool = false
-var _tutorial_blocking: bool = false
 var _tutorial_step: int = 0
 var _tutorial_anim_t: float = 0.0
 var _finger_base_pos: Vector2 = Vector2.ZERO
@@ -171,9 +163,9 @@ func _ready() -> void:
 	speed_button.pressed.connect(_on_speed_pressed)
 	next_wave_button.pressed.connect(_on_next_wave_pressed)
 	pause_button.pressed.connect(_on_pause_pressed)
-	get_node("TopPanel/ControlContainer/TutorialButton").pressed.connect(func() -> void: start_tutorial(false))
+	get_node("TopPanel/ControlContainer/TutorialButton").pressed.connect(func() -> void: show_message("先选塔，再点路边空槽建造。布防后点下一波。"))
 	tutorial_skip_button.pressed.connect(_on_tutorial_skip_pressed)
-	tutorial_next_button.pressed.connect(_on_tutorial_next_pressed)
+	tutorial_next_button.hide()
 	_configure_big_button(tutorial_skip_button)
 	_configure_big_button(tutorial_next_button)
 
@@ -244,7 +236,7 @@ func _apply_tower_button_text(tower_id: String, button: Button, data: Dictionary
 	button.tooltip_text = "%s — %s" % [str(data.get("name", label)), str(data.get("job", ""))]
 
 func _process(delta: float) -> void:
-	if _tutorial_active:
+	if _tutorial_active and tutorial_layer.visible:
 		_tutorial_anim_t += delta
 		tutorial_highlight.modulate.a = 0.72 + 0.28 * sin(_tutorial_anim_t * 4.0)
 		if tutorial_finger.visible:
@@ -405,85 +397,41 @@ func _save_tutorial_done() -> void:
 	config.set_value("tutorial", "done", true)
 	config.save(TUTORIAL_SAVE_PATH)
 
-func start_tutorial(blocking: bool) -> void:
+func start_tutorial() -> void:
 	_tutorial_active = true
-	_tutorial_blocking = blocking
-	_tutorial_step = 0
-	_tutorial_anim_t = 0.0
+	_tutorial_step = Lesson.PICK
 	_tutorial_tile_rect = _find_tutorial_tile_rect()
-	tutorial_layer.visible = true
+	tutorial_layer.show()
+	tower_buttons[FIRST_TOWER].item_rect_changed.connect(_on_tutorial_button_layout_changed)
 	_render_tutorial_step()
 
+func _on_tutorial_button_layout_changed() -> void:
+	if _tutorial_active and _tutorial_step == Lesson.PICK:
+		_render_tutorial_step()
+
 func _finish_tutorial() -> void:
+	tower_buttons[FIRST_TOWER].item_rect_changed.disconnect(_on_tutorial_button_layout_changed)
 	_save_tutorial_done()
 	_tutorial_active = false
-	tutorial_layer.visible = false
-	tutorial_finger.visible = false
-	if _tutorial_blocking:
-		_tutorial_blocking = false
-		tutorial_finished.emit()
+	tutorial_layer.hide()
+	tutorial_finished.emit()
 
 func _on_tutorial_skip_pressed() -> void:
 	if _tutorial_active:
 		_finish_tutorial()
 
-func _on_tutorial_next_pressed() -> void:
-	_tutorial_advance()
-
-func _tutorial_advance() -> void:
-	if not _tutorial_active:
-		return
-	if _tutorial_step >= TUTORIAL_STEPS.size() - 1:
-		_finish_tutorial()
-	else:
-		_tutorial_step += 1
-		_render_tutorial_step()
-
 func notify_wave_started() -> void:
-	if _tutorial_active and _tutorial_step == 4:
-		_tutorial_advance()
+	_tutorial_step = Lesson.FIGHT
+	tutorial_layer.hide()
+
+func notify_wave_cleared() -> void:
+	if _tutorial_active and _tutorial_step == Lesson.FIGHT:
+		_finish_tutorial()
+		show_message("下一波前，自己选个空位再建一座塔。")
 
 func _design_rect(control: Control) -> Rect2:
 	var global_rect: Rect2 = control.get_global_rect()
 	return Rect2((global_rect.position - position) / scale.x, global_rect.size / scale.x)
-
-func _tutorial_target_rect(target: String) -> Rect2:
-	match target:
-		"resources":
-			return Rect2(0, 0, 1150, 80)
-		"rice_button":
-			return _design_rect(tower_buttons["rice_ball_launcher"] as Control) if tower_buttons.has("rice_ball_launcher") else Rect2(12, 890, 130, 76)
-		"next_wave":
-			return _design_rect(next_wave_button)
-		"abilities":
-			return _design_rect(get_node("AbilitiesPanel") as Control)
-		"road":
-			return _tutorial_road_rect()
-		"slot":
-			return _tutorial_tile_rect
-		"none":
-			return Rect2()
-	return Rect2()
-
-func _tutorial_road_rect() -> Rect2:
-	var map: Node = get_parent().get_node_or_null("Map")
-	var map_paths: Array = map.get_paths() if map != null and map.has_method("get_paths") else []
-	if map_paths.is_empty():
-		return Rect2(60, 250, 1800, 500)
-	var bounds := Rect2()
-	var has_point: bool = false
-	for lane in map_paths:
-		for tile in lane:
-			var point: Vector2 = tile
-			if not has_point:
-				bounds = Rect2(point, Vector2.ZERO)
-				has_point = true
-			else:
-				bounds = bounds.expand(point)
-	if not has_point:
-		return Rect2(60, 250, 1800, 500)
-	bounds = bounds.grow(48.0)
-	return bounds.intersection(Rect2(0, 80, 1920, 844))
 
 func _find_tutorial_tile_rect() -> Rect2:
 	var map: Node = get_parent().get_node_or_null("Map")
@@ -492,13 +440,6 @@ func _find_tutorial_tile_rect() -> Rect2:
 		return Rect2(832, 444, 256, 192)
 	var slot_pos: Vector2 = slots[0].get("pos", Vector2(960, 540))
 	return Rect2(slot_pos - Vector2(64, 64), Vector2(128, 128))
-
-func _cooker_point() -> Vector2:
-	var map: Node = get_parent().get_node_or_null("Map")
-	var map_paths: Array = map.get_paths() if map != null and map.has_method("get_paths") else []
-	if not map_paths.is_empty() and not map_paths[0].is_empty():
-		return map.get_pot_position()
-	return Vector2(1824, 700)
 
 func _set_tutorial_masks(rect: Rect2) -> void:
 	var hole: Rect2 = rect.grow(6.0)
@@ -519,60 +460,53 @@ func _set_tutorial_masks(rect: Rect2) -> void:
 	tutorial_mask_right.size = Vector2(1920.0 - hole.end.x, hole.size.y)
 
 func _render_tutorial_step() -> void:
-	var step: Dictionary = TUTORIAL_STEPS[_tutorial_step]
-	var target: String = str(step["target"])
-	var target_rect: Rect2 = _tutorial_target_rect(target)
-	tutorial_title.text = str(step["title"])
-	tutorial_body.text = str(step["body"])
-	tutorial_step_label.text = "第 %d/7 步" % [_tutorial_step + 1]
-	tutorial_next_button.text = "开始守锅！" if _tutorial_step == TUTORIAL_STEPS.size() - 1 else "下一步"
+	var target_rect: Rect2
+	var points_up := false
+	match _tutorial_step:
+		Lesson.PICK:
+			tutorial_title.text = "守住锅里的三碗饭"
+			tutorial_body.text = "敌人会成群来抢饭。先选能连锁电击的水母。"
+			target_rect = _design_rect(tower_buttons[FIRST_TOWER])
+		Lesson.PLACE:
+			tutorial_title.text = "让水母守住路口"
+			tutorial_body.text = "点亮框里的空槽建塔，花 %d 米。" % GameData.get_tower_data(FIRST_TOWER).cost
+			target_rect = _tutorial_tile_rect
+		Lesson.LAUNCH:
+			tutorial_title.text = "防线就位"
+			tutorial_body.text = "点下一波，看水母拦住抢饭的敌人。"
+			target_rect = _design_rect(next_wave_button)
+			points_up = true
+	tutorial_step_label.text = "%d / 3" % (_tutorial_step + 1)
 	_set_tutorial_masks(target_rect)
-	tutorial_highlight.visible = target != "none"
-	if tutorial_highlight.visible:
-		tutorial_highlight.position = target_rect.position
-		tutorial_highlight.size = target_rect.size
-	var card_position: Vector2 = Vector2(600, 110)
-	if _tutorial_step == 1 or _tutorial_step == 4:
-		card_position = Vector2(600, 430)
-	elif _tutorial_step == 3 and _tutorial_tile_rect.position.y < 400.0:
-		card_position = Vector2(600, 700)
-	elif _tutorial_step == 6:
-		card_position = Vector2(600, 420)
-	tutorial_card.position = card_position
-	var finger_mode: String = str(step["finger"])
-	tutorial_finger.visible = finger_mode != "none"
-	_finger_dir = Vector2.ZERO
-	if tutorial_finger.visible:
-		tutorial_finger.size = Vector2(72, 120)
-		tutorial_finger.pivot_offset = Vector2(36, 4)
-		var anchor: Vector2
-		if _tutorial_step == 0:
-			anchor = Vector2(_cooker_point().x, _cooker_point().y + 44.0)
-		elif finger_mode == "up":
-			anchor = Vector2(target_rect.get_center().x, target_rect.end.y + 6.0)
-		else:
-			anchor = Vector2(target_rect.get_center().x, target_rect.position.y - 6.0)
-		tutorial_finger.rotation = 0.0 if finger_mode == "up" else PI
-		_finger_base_pos = anchor - tutorial_finger.pivot_offset
-		tutorial_finger.position = _finger_base_pos
-		_finger_dir = Vector2(0, -1) if finger_mode == "up" else Vector2(0, 1)
-	if _tutorial_blocking:
-		next_wave_button.disabled = not (_tutorial_step == 4)
-
-func _on_tutorial_button_pressed() -> void:
-	start_tutorial(false)
+	tutorial_highlight.show()
+	tutorial_highlight.position = target_rect.position
+	tutorial_highlight.size = target_rect.size
+	tutorial_card.position = Vector2(600, 610 if target_rect.get_center().y < 500 else 110)
+	tutorial_finger.show()
+	tutorial_finger.pivot_offset = Vector2(36, 4)
+	tutorial_finger.rotation = 0.0 if points_up else PI
+	_finger_dir = Vector2.UP if points_up else Vector2.DOWN
+	var tip := Vector2(target_rect.get_center().x, target_rect.end.y + 6 if points_up else target_rect.position.y - 6)
+	_finger_base_pos = tip - tutorial_finger.pivot_offset
+	tutorial_finger.position = _finger_base_pos
+	next_wave_button.disabled = _tutorial_step != Lesson.LAUNCH
 
 func _on_tower_pressed(tower_id: String) -> void:
 	if not bool(tower_available.get(tower_id, false)):
 		show_message("当前版本暂不可用")
 		return
+	if _tutorial_active and _tutorial_step < Lesson.LAUNCH and tower_id != FIRST_TOWER:
+		return
 	selected_ability = ""
 	pending_tower = tower_id
-	if _tutorial_active and _tutorial_step == 2:
-		_tutorial_advance()
+	if _tutorial_active and _tutorial_step == Lesson.PICK:
+		_tutorial_step = Lesson.PLACE
+		_render_tutorial_step()
 	show_message("放置 %s —— 点一个固定槽位" % GameData.get_tower_short_name(tower_id))
 
 func _on_ability_pressed(ability_id: String) -> void:
+	if _tutorial_active and _tutorial_step < Lesson.FIGHT:
+		return
 	var data: Dictionary = _ability_data_cache.get(ability_id, {})
 	if data.is_empty():
 		return
@@ -636,8 +570,9 @@ func _try_place_tower(world_position: Vector2) -> void:
 	if placed:
 		pending_tower = ""
 		show_dialogue(_hire_bark())
-		if _tutorial_active and _tutorial_step == 3:
-			_tutorial_advance()
+		if _tutorial_active and _tutorial_step == Lesson.PLACE:
+			_tutorial_step = Lesson.LAUNCH
+			_render_tutorial_step()
 
 func _on_speed_pressed() -> void:
 	Global.game_speed = 1.0 if Global.game_speed >= 2.0 else 2.0
@@ -647,7 +582,6 @@ func _on_speed_pressed() -> void:
 
 func _on_next_wave_pressed() -> void:
 	next_wave_requested.emit()
-	notify_wave_started()
 
 func _on_pause_pressed() -> void:
 	pause_requested.emit()
@@ -660,6 +594,9 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if mb.button_index == MOUSE_BUTTON_RIGHT:
+		if _tutorial_active and _tutorial_step == Lesson.PLACE:
+			_tutorial_step = Lesson.PICK
+			_render_tutorial_step()
 		pending_tower = ""
 		selected_ability = ""
 		return

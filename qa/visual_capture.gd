@@ -1,6 +1,6 @@
 extends Node
 
-const TOWER := "rice_ball_launcher"
+const TOWER := "jellyfish_coil"
 var output := OS.get_environment("PLAYTEST_OUTPUT")
 
 func _ready() -> void:
@@ -62,22 +62,37 @@ func play() -> void:
 	if game == null: return
 	var hud = game.get_node("HUD")
 	if not check(hud._tutorial_active and not game.wave_in_progress, "fresh tutorial before wave 1"): return
-	for step in [1, 2]:
-		await click(center(hud.tutorial_next_button))
-		if not check(hud._tutorial_step == step, "tutorial step %d" % step): return
+	var premature := InputEventAction.new()
+	premature.action = "next_wave"
+	premature.pressed = true
+	get_viewport().push_input(premature, true)
+	if not check(not game.wave_in_progress, "early wave shortcut waits for placement"): return
+	if not await snapshot("choose-tower"): return
 	await click(center(hud.tower_buttons[TOWER]))
-	if not check(hud.pending_tower == TOWER and hud._tutorial_step == 3, "tower button selected"): return
+	if not check(hud.pending_tower == TOWER and hud._tutorial_step == hud.Lesson.PLACE, "tower button selected"): return
 	var map = game.get_node("Map")
 	var slot: Dictionary = map.get_slots()[0]
 	var before := int(Global.rice)
 	var cost := int(GameData.get_tower_data(TOWER).cost)
+	await click(map.get_global_transform_with_canvas() * (Vector2(slot.pos) + Vector2(60, 60)))
+	if not check(game.towers.is_empty() and Global.rice == before and hud.pending_tower == TOWER, "missed slot keeps selection and rice"): return
 	await click(map.get_global_transform_with_canvas() * Vector2(slot.pos))
 	if not check(game.towers.size() == 1 and map.get_slot_owner(slot.id) == game.towers[0] and game.towers[0].position.is_equal_approx(slot.pos) and Global.rice == before - cost, "slot=%s towers=%d rice=%d->%d cost=%d" % [slot.id, game.towers.size(), before, Global.rice, cost]): return
+	# A restarted battle has a new budget, empty slots and an unfinished lesson.
+	if not check(tree.reload_current_scene() == OK, "restart during first placement"): return
+	await tree.scene_changed
+	await RenderingServer.frame_post_draw
+	await tree.process_frame
+	game = tree.current_scene
+	hud = game.hud
+	map = game.map
+	if not check(Global.rice == before and game.towers.is_empty() and hud._tutorial_active and hud._tutorial_step == hud.Lesson.PICK, "restart restores real opening state"): return
+	await click(center(hud.tower_buttons[TOWER]))
+	await click(map.get_global_transform_with_canvas() * Vector2(slot.pos))
 	await click(center(hud.next_wave_button))
-	if not check(game.wave_in_progress and Global.current_wave == 1 and hud._tutorial_step == 5, "wave 1 launched by click"): return
-	for i in 2:
-		await click(center(hud.tutorial_next_button))
-	if not check(not hud._tutorial_active and hud.is_tutorial_done(), "tutorial completed"): return
+	if not check(game.wave_in_progress and Global.current_wave == 1 and not hud.tutorial_layer.visible and not hud.is_tutorial_done(), "wave 1 launched, guidance withdrawn"): return
+	get_viewport().push_input(premature, true)
+	if not check(Global.current_wave == 1 and Global.rice == before - cost, "duplicate launch leaves wave and balance intact"): return
 	await click(center(hud.pause_button))
 	var paused_index := int(game.wave_spawner.spawn_index)
 	await tree.create_timer(game.wave_spawner.spawn_timer.wait_time * 2.0).timeout
@@ -105,8 +120,17 @@ func play() -> void:
 		if not game.wave_in_progress:
 			if not check(PerformanceOptimizer.get_active_enemies().is_empty(), "wave %d settled after enemies cleared" % Global.current_wave): return
 			var completed_wave := int(Global.current_wave)
+			if completed_wave == 1:
+				if not check(hud.is_tutorial_done() and not hud._tutorial_active and Global.bowls > 0, "first wave settled and lesson saved"): return
+				var second: Dictionary = map.get_slots()[1]
+				var balance := Global.rice
+				var repeat_tower := "rice_ball_launcher"
+				await click(center(hud.tower_buttons[repeat_tower]))
+				await click(map.get_global_transform_with_canvas() * Vector2(second.pos))
+				if not check(map.get_slot_owner(second.id) != null and Global.rice == balance - int(GameData.get_tower_data(repeat_tower).cost), "second purchase in a different slot without prompts"): return
 			await click(center(hud.next_wave_button))
 			if not check(game.wave_in_progress and Global.current_wave == completed_wave + 1, "continued into wave %d" % Global.current_wave): return
+		if Global.current_wave == 2: break
 		var current := {}
 		for enemy in PerformanceOptimizer.get_active_enemies():
 			var id: int = enemy.get_instance_id()
@@ -123,7 +147,7 @@ func play() -> void:
 		if not captured and hits > 0 and not current.is_empty():
 			captured = await snapshot("battle")
 			if not captured: return
-	if not await snapshot("after-60s"): return
-	if not check(first_wave_drained and captured and hits > 0 and distance > 20.0, "elapsed=%.2fs peak_enemies=%d displacement=%.1f hp_drops=%d wave=%d bowls=%d" % [elapsed, peak, distance, hits, Global.current_wave, Global.bowls]): return
+	if not await snapshot("independent-wave"): return
+	if not check(Global.current_wave == 2 and first_wave_drained and captured and hits > 0 and distance > 20.0, "elapsed=%.2fs peak_enemies=%d displacement=%.1f hp_drops=%d wave=%d bowls=%d" % [elapsed, peak, distance, hits, Global.current_wave, Global.bowls]): return
 	print("PLAYTEST PASS")
 	tree.quit()
