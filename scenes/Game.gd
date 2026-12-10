@@ -65,8 +65,13 @@ func _ready() -> void:
 		_start_wave(1)
 	_play_music("gameplay")
 
+var pots: Array = []
+var pot: Node2D = null
+
 func _place_pots(bowls: int) -> void:
 	var pot_node: Node2D = $PotTarget
+	pot = pot_node
+	pots = [pot_node]
 	pot_node.position = map.get_pot_position()
 	if pot_node.has_method("setup"):
 		pot_node.setup(bowls)
@@ -76,6 +81,7 @@ func _place_pots(bowls: int) -> void:
 		extra_pot.position = extra.get("pos", Vector2.ZERO)
 		if extra_pot.has_method("setup_linked"):
 			extra_pot.setup_linked(pot_node)
+		pots.append(extra_pot)
 
 func _on_tutorial_finished() -> void:
 	_tutorial_pending_first_wave = false
